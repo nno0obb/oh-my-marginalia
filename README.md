@@ -1,1 +1,52 @@
 # oh-my-marginalia
+
+노래, 영화, TV, 책, 문장, 짤, 일기, 링크(유튜브·뉴스·블로그)를 Obsidian 노트로 기록하고, 사람·장르·채널·플랫폼·개인 태그로 graph처럼 연결하는 Obsidian 플러그인.
+
+모든 항목은 같은 모양의 **기록(record) 노트** 하나로 저장되고 `type`으로 종류를 구분한다 (Repov의 "카테고리"와 같은 개념). 기록끼리는 **엔티티 노트**(아티스트, 저자, 감독, 배우, 장르, 채널, 사이트, 플랫폼)와 태그를 거쳐 연결된다.
+
+## 개발
+
+```sh
+npm install
+npm test          # 단위 테스트
+npm run lint      # Obsidian 공식 ESLint 규칙 (eslint-plugin-obsidianmd)
+npm run build     # main.js 생성
+npm run vault -- ~/path/to/vault   # vault에 플러그인 연결 (symlink, 폴더가 없으면 생성)
+npm run dev       # watch 빌드
+```
+
+연결한 vault를 Obsidian에서 열고 **설정 → 커뮤니티 플러그인 → 제한 모드 해제**를 한 뒤 oh-my-marginalia를 켠다. (Obsidian 1.13.2 이상 필요)
+
+## 사용
+
+- **기록 추가**: 리본 아이콘 또는 명령 팔레트 `기록 추가`. 종류(노래/영화/TV/책/문장/짤/일기/링크)를 고르고 검색하거나 URL을 붙여넣는다. URL은 종류와 상관없이 자동 분류된다 (유튜브·뉴스 → 링크, 넷플릭스 → 영화/TV, 이미지 → 짤).
+- **링크**: 유튜브·뉴스·블로그 등 모든 URL. 출처는 `site` 엔티티(YouTube, 한겨레 …), 유튜브는 `channel`도 연결. `format: video | article`로 영상/기사를 구분.
+- **짤**: 이미지 URL이나 파일을 `Marginalia/Memes/images`에 저장하고 노트에 임베드.
+- **일기**: 날짜별 노트. 그날 기록한 항목들이 `related`로 자동 링크된다.
+- **책 속 문장 추가**: 책 노트를 연 상태에서 실행하면 그 책에, 아니면 책을 골라 기록.
+
+## AI (OpenAI)
+
+설정에 OpenAI Secret key를 넣으면 기록을 고를 때 자동으로 추천한다. 칩을 눌러 끄고 켤 수 있고, 켜진 것만 저장된다.
+
+- **태그**: 기존 태그 우선. `tags`(전체, Obsidian이 인식) / `my_tags`(직접 입력) / `ai_tags`(AI 추천)로 저장
+- **엔티티**: API가 주지 않은 가수·인물 등을 찾아 기존 속성(`artists`, `people` …)에 합친다. 저장 후 직접 수정 가능
+- **같은 대상**: `IU = 아이유`처럼 표기가 다르면 기존 엔티티에 연결하고 별칭에 추가
+- **AI 정리**: 1~2문장 요약을 `> [!ai]- AI 정리` 콜아웃으로 저장. 내 메모(`## Memo`)와 분리
+- **관련 노트**: 기존 기록 중 관련된 것을 `related`로 연결
+- **유튜브 → 노래**: 뮤직비디오 링크면 Spotify에서 같은 곡을 찾아 노래로 기록
+
+**AI로 보내는 데이터는 노트 단위로 정한다.** 저장할 때 "AI 사용"을 끄면 `ai: false`로 저장되고, 그 노트는 AI로 보내지 않으며 이후 다른 기록의 AI 요청(태그·제목 목록)에서도 빠진다. 일기는 기본이 꺼짐. 나중에 속성에서 `ai`를 바꿔도 된다.
+
+## 메타데이터 출처
+
+| 대상 | 출처 | 키 (설정 → API 키, Obsidian 비밀 저장소에 보관) |
+|---|---|---|
+| 노래 | Spotify Web API (`market=KR`) | Client ID + Client secret ([대시보드](https://developer.spotify.com/dashboard), 앱 소유자 Premium 필요) |
+| 책 | 카카오(Daum) 책 검색 | REST API 키 ([카카오 디벨로퍼스](https://developers.kakao.com)) |
+| 영화/TV | TMDB (`ko-KR`) | API 읽기 액세스 토큰 또는 API 키 ([themoviedb.org](https://www.themoviedb.org/settings/api)) |
+| 넷플릭스 | 페이지 OpenGraph (+ TMDB 토큰이 있으면 감독·배우·장르 보강) | 없음 |
+| 링크 (유튜브) | oEmbed | 없음 |
+| 링크 (그 외) | OpenGraph / `<title>` | 없음 |
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.

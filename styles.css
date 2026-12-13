@@ -1,0 +1,117 @@
+.omm-results {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.omm-result {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.omm-results .omm-result:hover {
+  background: var(--background-modifier-hover);
+}
+
+.omm-result img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.omm-head {
+  cursor: default;
+  margin-bottom: 8px;
+}
+
+.omm-head img {
+  width: 72px;
+  height: 72px;
+}
+
+.omm-title {
+  font-weight: 600;
+}
+
+.omm-sub {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.omm-hidden {
+  display: none;
+}
+
+.omm-ai {
+  padding: 4px 0 12px;
+  color: var(--text-muted);
+}
+
+.omm-ai-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.omm-ai-label {
+  font-size: var(--font-ui-small);
+  min-width: 64px;
+}
+
+.omm-chip {
+  padding: 2px 10px;
+  border-radius: var(--radius-l);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+}
+
+.omm-chip.is-off {
+  background: var(--background-modifier-hover);
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+.omm-summary {
+  white-space: pre-wrap;
+}
+
+.omm-kinds {
+  margin-bottom: 12px;
+}
+
+.omm-kinds .omm-chip.is-off {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.omm-tag-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.omm-my-tags {
+  display: contents;
+}
+
+.omm-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin-top: 4px;
+  font-size: var(--font-ui-small);
+}
+
+.omm-fact-label {
+  color: var(--text-muted);
+}

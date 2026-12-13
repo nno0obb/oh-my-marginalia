@@ -1,0 +1,9 @@
+{
+  "id": "oh-my-marginalia",
+  "name": "oh-my-marginalia",
+  "version": "0.1.0",
+  "minAppVersion": "1.13.2",
+  "description": "Archive songs, books, quotes, videos and websites as linked notes.",
+  "author": "nno0obb",
+  "isDesktopOnly": false
+}
