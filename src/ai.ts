@@ -24,7 +24,7 @@ const KINDS: EntityKind[] = ["People", "Genres", "Channels", "Sites", "Platforms
 
 export const SYSTEM_PROMPT = `You help archive what a person watched, listened to, read or saw into Obsidian notes.
 Given one item as JSON, reply with JSON only:
-- tags: 3–5 short Korean tags about mood, theme or topic. Reuse names from existing_tags exactly when they fit. No "#", no spaces (use "-"), no entity names.
+- tags: 3–5 short Korean tags about mood, theme or topic. Reuse names from existing_tags exactly when they fit. No "#", no spaces (use "-"), no entity names. For a tip, one tag is the tool, technology or subject it is about (e.g. Redis, 맥북, 요리) so tips on the same subject are grouped.
 - entities: people, genres, channels, sites or platforms clearly identifiable from the item (e.g. the singer in a YouTube MV title). Skip ones already in known_entities. Never include the service or website the url belongs to (e.g. Spotify, TMDB, 다음/Daum, Kakao) — that is where the metadata came from, not part of the item. Never guess.
 - aliases: for any name in known_entities or entities that is the same thing as a differently spelled name in existing_entities (e.g. "IU" = "아이유"), map name → existing name.
 - song: if the item is a link to a music video or live performance of one specific song, its {title, artist}; otherwise null.
@@ -151,12 +151,12 @@ export function mergeEntities(r: RecordData, extra: { kind: EntityKind; name: st
 
 // ---- Kind of a typed text (OpenAI): what the user is about to record ----
 
-export const TEXT_KINDS = ["song", "video", "book"] as const;
+export const TEXT_KINDS = ["song", "video", "book", "tip"] as const;
 export type TextKind = (typeof TEXT_KINDS)[number];
 
-export const CLASSIFY_PROMPT = `The user typed this to find something they listened to, watched or read. Reply with JSON only:
-- kind: "song", "video" (movie, drama, series, documentary, animation, variety show) or "book" — what it most likely names (a title, maybe with the artist or author).
-- query: the search keywords — the title (and artist/author if given) without words like 노래, 영화, 드라마, 다큐, 책.`;
+export const CLASSIFY_PROMPT = `The user typed this to record something they listened to, watched or read, or a tip to remember. Reply with JSON only:
+- kind: "song", "video" (movie, drama, series, documentary, animation, variety show) or "book" (also comics, manga, webtoons, light novels) when it names one (a title, maybe with the artist or author); "tip" when it is a how-to, a task to remember how to do, a life hack or a piece of advice (e.g. "Redis 비밀번호 변경", "맥북 배터리 오래 쓰는 법", "김치찌개는 신김치로").
+- query: for song/video/book, the search keywords — the title (and artist/author if given) without words like 노래, 영화, 드라마, 다큐, 책. For tip, a short title for it.`;
 
 export const CLASSIFY_SCHEMA = {
   type: "object",
@@ -230,9 +230,26 @@ export function parseAnalysis(res: Interaction): Analysis | null {
     return null;
   }
   const tags = normalizeTags(arr(raw.tags).map(text).join(","));
-  const summary = arr(raw.summary)
+  const summary = cleanSummary(raw.summary);
+  return tags.length || summary.length ? { tags, summary } : null;
+}
+
+/** Up to 5 non-empty lines, without bullet markers the model added anyway. */
+export const cleanSummary = (v: unknown): string[] =>
+  arr(v)
     .map((l) => text(l).replace(/^[-*•]\s*/, ""))
     .filter(Boolean)
     .slice(0, 5);
-  return tags.length || summary.length ? { tags, summary } : null;
-}
+
+// ---- 팁 "AI 요약" (OpenAI): the tip organized into its key steps or points ----
+
+export const TIP_SUMMARY_PROMPT = `The user saved a tip (title, memo — often notes or a conversation they pasted — maybe a url). Reply in Korean, as JSON:
+- summary: 3–5 lines with the key points of the memo, in order: the steps, commands, settings or caveats it gives, kept exact. Use only what is in the memo; add nothing of your own. No bullet markers.
+If the memo has nothing beyond the title, reply with summary [].`;
+
+export const TIP_SUMMARY_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["summary"],
+  properties: { summary: { type: "array", items: str } },
+};

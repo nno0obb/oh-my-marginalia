@@ -1,6 +1,6 @@
-import { App, TFile, TFolder, Vault, getAllTags, normalizePath } from "obsidian";
+import { App, TFile, TFolder, Vault, getAllTags, getFrontMatterInfo, normalizePath, parseYaml } from "obsidian";
 import type { AiVaultContext } from "./ai";
-import { FOLDERS, quoteFileName, recordFileName, renderQuote, renderRecord, sanitizeFileName } from "./render";
+import { DEFAULT_BODIES, FOLDERS, quoteFileName, recordFileName, renderQuote, renderRecord, sanitizeFileName, type Template } from "./render";
 import type { EntityKind, QuoteInput, RecordData, UserInput } from "./types";
 
 async function ensureFolder(app: App, path: string) {
@@ -102,14 +102,71 @@ export async function saveRecord(
       }
     }
   }
+  const tpl = await loadTemplate(app, r.type);
   await ensureFolder(app, folder);
-  return { file: await app.vault.create(path, renderRecord(r, links, u)), existed: false };
+  return { file: await app.vault.create(path, renderRecord(r, links, u, tpl)), existed: false };
 }
 
 export async function saveQuote(app: App, root: string, q: QuoteInput): Promise<TFile> {
   const folder = `${root}/${FOLDERS.quote}`;
+  const tpl = await loadTemplate(app, "quote");
   await ensureFolder(app, folder);
-  return app.vault.create(availablePath(app, folder, quoteFileName(q.text), "md"), renderQuote(q));
+  return app.vault.create(availablePath(app, folder, quoteFileName(q.text), "md"), renderQuote(q, tpl));
+}
+
+/** The folder set in Obsidian's core Templates plugin, or "Templates" if none is set. */
+async function templateFolder(app: App): Promise<string> {
+  const path = `${app.vault.configDir}/templates.json`;
+  try {
+    const conf = JSON.parse(await app.vault.adapter.read(path)) as { folder?: unknown };
+    if (typeof conf.folder === "string" && conf.folder.trim()) return normalizePath(conf.folder);
+  } catch {
+    // no templates.json yet: core Templates was never configured
+  }
+  return "Templates";
+}
+
+const templateName = (type: string) => `${type}_template.md`;
+
+/** `<template folder>/<type>_template.md`, split into properties and body; undefined if there is none. */
+async function loadTemplate(app: App, type: string): Promise<Template | undefined> {
+  const file = app.vault.getFileByPath(normalizePath(`${await templateFolder(app)}/${templateName(type)}`));
+  if (!file) return undefined;
+  const text = await app.vault.cachedRead(file);
+  const info = getFrontMatterInfo(text);
+  const fm: unknown = info.exists ? parseYaml(info.frontmatter) : null;
+  return {
+    fm: fm && typeof fm === "object" ? (fm as Record<string, unknown>) : {},
+    body: text.slice(info.contentStart),
+  };
+}
+
+/**
+ * Default templates. Record and quote templates are filled by this plugin; the diary one is for
+ * Obsidian's core Templates ({{date}}), since diaries are written by hand.
+ */
+const DEFAULT_TEMPLATES: Record<string, string> = {
+  song: DEFAULT_BODIES.record,
+  video: DEFAULT_BODIES.record,
+  book: DEFAULT_BODIES.record,
+  link: DEFAULT_BODIES.record,
+  tip: DEFAULT_BODIES.record,
+  quote: DEFAULT_BODIES.quote,
+  diary: "---\ntype: diary\ncreated: {{date}}\nmy_tags: []\nai_tags: []\n---\n\n\n\n## 감사\n\n- \n",
+};
+
+/** Writes the default templates that don't exist yet; returns the paths it created. */
+export async function createDefaultTemplates(app: App): Promise<string[]> {
+  const folder = await templateFolder(app);
+  await ensureFolder(app, folder);
+  const created: string[] = [];
+  for (const [type, content] of Object.entries(DEFAULT_TEMPLATES)) {
+    const path = normalizePath(`${folder}/${templateName(type)}`);
+    if (app.vault.getAbstractFileByPath(path)) continue;
+    await app.vault.create(path, content);
+    created.push(path);
+  }
+  return created;
 }
 
 export function bookNotes(app: App): TFile[] {

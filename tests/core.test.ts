@@ -234,15 +234,15 @@ describe("images", () => {
   });
 });
 
-describe("diary", () => {
-  it("links same-day records and has no memo heading", () => {
+describe("related notes", () => {
+  it("are linked in the body, not as a property", () => {
     const md = renderRecord(
-      { type: "diary", title: "2026-12-13", fields: {}, entities: [] },
+      { type: "book", title: "사랑의 기술", fields: {}, entities: [] },
       {},
-      { myTags: [], memo: "오늘은 비", created: "2026-12-13", consumed: "2026-12-13", related: ["밤편지 - 아이유"], ai: false },
+      { myTags: [], memo: "메모", created: "2026-12-13", related: ["소유냐 존재냐", "소유냐 존재냐"], ai: true },
     );
-    expect(md).toContain('related:\n  - "[[밤편지 - 아이유]]"');
-    expect(md).toMatch(/ai: false\n---\n\n오늘은 비\n$/);
+    expect(md).not.toContain("related:");
+    expect(md).toMatch(/## Memo\n\n메모\n\n## Related\n\n- \[\[소유냐 존재냐\]\]\n$/);
   });
 });
 
@@ -396,6 +396,7 @@ describe("kind of a typed text (AI)", () => {
     expect(parseKind({ kind: "movie", query: "x" }, "x")).toBeNull(); // movies and series are one "video" kind
     expect(parseKind({ kind: "book", query: "" }, " 사랑의 기술 ")).toEqual({ kind: "book", query: "사랑의 기술" });
     expect(parseKind({ kind: "quote", query: "" }, "사랑은 동사다")).toBeNull(); // 일기/문장 are made by hand
+    expect(parseKind({ kind: "tip", query: "맥북 배터리 관리" }, "맥북 배터리는 80%까지만 충전")).toEqual({ kind: "tip", query: "맥북 배터리 관리" });
     expect(parseKind({ kind: "podcast", query: "x" }, "x")).toBeNull();
   });
 
@@ -418,5 +419,29 @@ describe("short videos are memes", () => {
     expect(renderRecord(r, {}, { myTags: [], memo: "", created: "2026-12-13", ai: true })).toContain(
       '<iframe src="https://www.youtube.com/embed/abc-1" width="315" height="560"',
     );
+  });
+});
+
+describe("templates", () => {
+  const book = { type: "book" as const, title: "사랑의 기술", fields: {}, entities: [] };
+  const input = { myTags: ["고전"], memo: "좋았다", created: "2026-12-13", related: ["소유냐 존재냐"], ai: true };
+
+  it("fills placeholders, adds the template's properties without overriding ours, and merges its tags", () => {
+    const md = renderRecord(book, {}, input, {
+      fm: { rating: null, type: "x", tags: ["독서"] },
+      body: "# {{title}}\n\n{{memo}}\n\n{{summary}}\n\n{{related}}\n\n{{unknown}}\n",
+    });
+    expect(md).toContain('type: "book"');
+    expect(md).toContain("rating:\n");
+    expect(md).toContain('my_tags:\n  - "독서"\n  - "고전"');
+    expect(md).toMatch(/---\n\n# 사랑의 기술\n\n좋았다\n\n## Related\n\n- \[\[소유냐 존재냐\]\]\n\n\{\{unknown\}\}\n$/);
+  });
+
+  it("fills quote templates", () => {
+    const md = renderQuote(
+      { text: "사랑은 기술이다", book: "사랑의 기술", page: "12", tags: [], memo: "", created: "2026-12-13", consumed: "2026-12-13" },
+      { fm: {}, body: "{{quote}}\n\n({{book}} p.{{page}})\n\n{{memo}}" },
+    );
+    expect(md).toMatch(/---\n\n> 사랑은 기술이다\n\n\(\[\[사랑의 기술\]\] p\.12\)\n$/);
   });
 });

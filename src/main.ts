@@ -4,7 +4,7 @@ import { aiSuggest } from "./fetch";
 import type { ApiKeys, RecordData } from "./types";
 import { mergeTags } from "./render";
 import { AddModal, type Ctx, openQuoteFlow } from "./ui";
-import { aiContext } from "./vault";
+import { aiContext, createDefaultTemplates } from "./vault";
 
 interface MarginaliaSettings {
   root: string;
@@ -49,10 +49,10 @@ export default class MarginaliaPlugin extends Plugin {
 
   async onload() {
     await this.loadSettings();
-    const openAdd = () => new AddModal(this.app, this.ctx()).open();
+    const openAdd = (text = "") => new AddModal(this.app, this.ctx(), text).open();
 
-    this.addRibbonIcon("book-heart", "기록 추가", openAdd);
-    this.addCommand({ id: "add-record", name: "기록 추가 (노래/영화/책/짤/일기/유튜브/웹)", callback: openAdd });
+    this.addRibbonIcon("book-heart", "기록 추가", () => openAdd());
+    this.addCommand({ id: "add-record", name: "기록 추가 (노래/영상/책/짤/팁/유튜브/웹)", callback: () => openAdd() });
     this.addCommand({
       id: "add-quote",
       name: "책 속 문장 추가",
@@ -69,10 +69,20 @@ export default class MarginaliaPlugin extends Plugin {
       },
     });
     this.addCommand({
+      id: "create-templates",
+      name: "기본 템플릿 만들기 (템플릿 폴더)",
+      callback: async () => {
+        const made = await createDefaultTemplates(this.app);
+        new Notice(made.length ? `템플릿을 만들었어요:\n${made.join("\n")}` : "템플릿이 이미 모두 있어요.");
+      },
+    });
+    this.addCommand({
       id: "sync-properties",
       name: "속성 동기화 (tags, updated)",
       callback: () => void this.syncAll(),
     });
+    // obsidian://marginalia?text=… (e.g. from an Alfred hotkey) opens 기록 추가, already looking the text up.
+    this.registerObsidianProtocolHandler("marginalia", (p) => openAdd(p.text?.trim() ?? ""));
     this.addSettingTab(new MarginaliaSettingTab(this.app, this));
 
     // Our own write keeps the mtime and leaves the note in sync, so the "changed" event it fires writes nothing.

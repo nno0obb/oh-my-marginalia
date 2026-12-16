@@ -5,6 +5,7 @@ export const FOLDERS: Record<RecordType | "quote", string> = {
   video: "Videos",
   book: "Books",
   meme: "Memes",
+  tip: "Tips",
   diary: "Diary",
   link: "Links",
   quote: "Quotes",
@@ -52,6 +53,10 @@ function frontmatter(fm: Record<string, unknown>, keep: string[] = []): string {
       lines.push(`${k}: []`);
       continue;
     }
+    if (v === null) {
+      lines.push(`${k}:`); // an empty property from a template, left for the user to fill
+      continue;
+    }
     if (v === undefined || v === "" || (Array.isArray(v) && v.length === 0)) continue;
     if (Array.isArray(v)) {
       lines.push(`${k}:`);
@@ -69,9 +74,37 @@ const COVER_WIDTH = 200;
 const wiki = (basename: string) => `[[${basename}]]`;
 const isUrl = (s: string) => /^https?:\/\//i.test(s);
 
+/**
+ * A note template from the vault's template folder (`<type>_template.md`).
+ * Its properties are added after ours (ours win, its `tags` join my_tags); its body's {{placeholders}} are filled in.
+ */
+export interface Template {
+  fm: Record<string, unknown>;
+  body: string;
+}
+
+/** Built-in bodies, used when the vault has no template for the type — also what "기본 템플릿 만들기" writes. */
+export const DEFAULT_BODIES = {
+  record: "{{media}}\n\n## Memo\n\n{{memo}}\n\n{{related}}\n\n{{summary}}\n",
+  diary: "{{memo}}\n\n{{related}}\n",
+  quote: "{{quote}}\n\n— {{source}}\n\n{{memo}}\n",
+};
+
+/** Replaces {{name}} with vars[name] (unknown names are left as is) and squeezes the gaps left by empty values. */
+export function fillTemplate(body: string, vars: Record<string, string>): string {
+  const filled = body.replace(/\{\{(\w+)\}\}/g, (m, k: string) => vars[k] ?? m);
+  return `${filled.replace(/\n{3,}/g, "\n\n").trim()}\n`;
+}
+
+/** Template properties we don't set ourselves, so they never override a record's own data. */
+function extraProps(own: Record<string, unknown>, tpl?: Template): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(tpl?.fm ?? {}).filter(([k]) => !(k in own)));
+}
+
 /** links: frontmatter key → resolved entity note basenames. */
-export function renderRecord(r: RecordData, links: Record<string, string[]>, u: UserInput): string {
-  const fm = frontmatter({
+export function renderRecord(r: RecordData, links: Record<string, string[]>, u: UserInput, tpl?: Template): string {
+  const myTags = mergeTags(tpl?.fm.tags ?? [], u.myTags);
+  const own: Record<string, unknown> = {
     type: r.type,
     title: r.title,
     ...Object.fromEntries(r.entities.map((e) => [e.key, (links[e.key] ?? []).map(wiki)])),
@@ -81,22 +114,36 @@ export function renderRecord(r: RecordData, links: Record<string, string[]>, u: 
     created: u.created,
     consumed: u.consumed,
     updated: u.created,
-    related: [...new Set(u.related ?? [])].map(wiki),
     // `tags` is what Obsidian indexes (graph, tag pane); my_/ai_tags record where each came from.
-    tags: mergeTags(u.myTags, u.aiTags),
-    my_tags: u.myTags,
+    tags: mergeTags(myTags, u.aiTags),
+    my_tags: myTags,
     ai_tags: u.aiTags ?? [],
     ai: u.ai,
     wish: u.wish,
-  }, ["my_tags", "ai_tags"]);
-  const body = r.type === "diary" ? u.memo : `## Memo\n\n${u.memo}`;
-  return `${fm}\n\n${media(r)}${body}\n${summarySection(u.summary)}`;
+  };
+  const fm = frontmatter({ ...own, ...extraProps(own, tpl) }, ["my_tags", "ai_tags"]);
+  const body = fillTemplate(tpl?.body ?? DEFAULT_BODIES[r.type === "diary" ? "diary" : "record"], {
+    title: r.title,
+    date: u.created,
+    media: media(r),
+    memo: u.memo,
+    related: relatedSection(u.related),
+    summary: summarySection(u.summary),
+  });
+  return `${fm}\n\n${body}`;
+}
+
+/** Related notes go in the body as plain links, not as a property. */
+function relatedSection(related?: string[]): string {
+  const names = [...new Set(related ?? [])];
+  if (!names.length) return "";
+  return `## Related\n\n${names.map((n) => `- ${wiki(n)}`).join("\n")}`;
 }
 
 /** The AI summary lives in its own collapsed callout, never mixed into the memo. */
 export function summarySection(summary?: string[]): string {
   if (!summary?.length) return "";
-  return `\n> [!ai]- AI 요약\n${summary.map((l) => `> - ${l}`).join("\n")}\n`;
+  return `> [!ai]- AI 요약\n${summary.map((l) => `> - ${l}`).join("\n")}`;
 }
 
 /**
@@ -106,33 +153,42 @@ export function summarySection(summary?: string[]): string {
 function media(r: RecordData): string {
   const spotify = r.type === "song" ? r.fields.spotify : undefined;
   if (spotify) {
-    return `<iframe src="https://open.spotify.com/embed/track/${spotify}" width="100%" height="152" frameborder="0" allow="encrypted-media"></iframe>\n\n`;
+    return `<iframe src="https://open.spotify.com/embed/track/${spotify}" width="100%" height="152" frameborder="0" allow="encrypted-media"></iframe>`;
   }
   const shorts = r.type === "meme" ? r.url?.match(/youtube\.com\/shorts\/([\w-]+)/)?.[1] : undefined;
   if (shorts) {
-    return `<iframe src="https://www.youtube.com/embed/${shorts}" width="315" height="560" frameborder="0" allowfullscreen></iframe>\n\n`;
+    return `<iframe src="https://www.youtube.com/embed/${shorts}" width="315" height="560" frameborder="0" allowfullscreen></iframe>`;
   }
   if (!r.cover) return "";
-  if (!isUrl(r.cover)) return r.type === "meme" ? `![[${r.cover}]]\n\n` : `![[${r.cover}|${COVER_WIDTH}]]\n\n`;
-  return r.type === "meme" ? `![cover](${r.cover})\n\n` : `![cover|${COVER_WIDTH}](${r.cover})\n\n`;
+  if (!isUrl(r.cover)) return r.type === "meme" ? `![[${r.cover}]]` : `![[${r.cover}|${COVER_WIDTH}]]`;
+  return r.type === "meme" ? `![cover](${r.cover})` : `![cover|${COVER_WIDTH}](${r.cover})`;
 }
 
-export function renderQuote(q: QuoteInput): string {
-  const fm = frontmatter({
+export function renderQuote(q: QuoteInput, tpl?: Template): string {
+  const myTags = mergeTags(tpl?.fm.tags ?? [], q.tags);
+  const own: Record<string, unknown> = {
     type: "quote",
     book: wiki(q.book),
     page: q.page,
     created: q.created,
     consumed: q.consumed,
     updated: q.created,
-    tags: q.tags,
-    my_tags: q.tags,
-  }, ["my_tags"]);
+    tags: myTags,
+    my_tags: myTags,
+  };
+  const fm = frontmatter({ ...own, ...extraProps(own, tpl) }, ["my_tags"]);
   const quote = q.text
     .trim()
     .split("\n")
     .map((l) => `> ${l}`)
     .join("\n");
-  const memo = q.memo ? `\n\n${q.memo}` : "";
-  return `${fm}\n\n${quote}\n\n— ${wiki(q.book)}${q.page ? `, p.${q.page}` : ""}${memo}\n`;
+  const body = fillTemplate(tpl?.body ?? DEFAULT_BODIES.quote, {
+    date: q.created,
+    quote,
+    book: wiki(q.book),
+    page: q.page ?? "",
+    source: `${wiki(q.book)}${q.page ? `, p.${q.page}` : ""}`,
+    memo: q.memo,
+  });
+  return `${fm}\n\n${body}`;
 }

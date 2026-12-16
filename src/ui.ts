@@ -1,7 +1,7 @@
 import { AbstractInputSuggest, App, FuzzySuggestModal, Modal, Notice, Setting, TFile, moment } from "obsidian";
 import { type AiSuggestion, buildAiInput, parseKind, isYoutube, mergeEntities, normalizeSuggestion } from "./ai";
 import { detect, imageExt } from "./detect";
-import { aiClassify, aiSuggest, analyze, enrich, fetchImage, fetchRecord, hasTmdb, searchBooks, searchScreen, searchSongs } from "./fetch";
+import { aiClassify, aiSuggest, aiTipSummary, analyze, enrich, fetchImage, fetchRecord, hasTmdb, searchBooks, searchScreen, searchSongs } from "./fetch";
 import { mergeTags, normalizeTags, summarySection } from "./render";
 import type { Analysis, ApiKeys, RecordData, RecordType, UserInput } from "./types";
 import { aiContext, bookNotes, collectTags, recordPath, saveImage, saveQuote, saveRecord } from "./vault";
@@ -16,14 +16,15 @@ const KINDS: Record<RecordType, string> = {
   video: "영상",
   book: "책",
   meme: "짤",
+  tip: "팁",
   diary: "일기",
   link: "링크",
 };
 /** Kinds you can switch to when the detected one is wrong (링크 only comes from a URL). */
-const PICKABLE: RecordType[] = ["song", "video", "book", "meme"];
+const PICKABLE: RecordType[] = ["song", "video", "book", "meme", "tip"];
 type SearchKind = "song" | "video" | "book";
 /** What a record can be switched to in the details step (링크 needs a URL). */
-const SWITCHABLE: RecordType[] = ["song", "video", "book", "meme", "link"];
+const SWITCHABLE: RecordType[] = ["song", "video", "book", "meme", "tip", "link"];
 
 const today = () => moment().format("YYYY-MM-DD");
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -245,33 +246,35 @@ class AiPanel {
  * "AI 요약" switch for YouTube links (off by default, needs a Gemini key). Turning it on watches the video
  * right away and previews the summary; saving doesn't wait for it.
  */
-function addSummary(el: HTMLElement, watch?: () => Promise<Analysis | null>) {
-  let on = false;
+function addSummary(el: HTMLElement, summarize: (() => Promise<string[] | null>) | undefined, empty: string) {
+  let on = !!summarize; // on by default whenever it can run
   let seq = 0;
   const status = createDiv("omm-ai omm-summary");
+  const update = () => {
+    const id = ++seq; // a newer switch flip supersedes a preview still running
+    status.empty();
+    if (!on || !summarize) return;
+    status.setText("AI 요약 중… 저장해도 끝나면 노트에 반영돼요.");
+    summarize().then(
+      (lines) => {
+        if (id === seq) status.setText(lines?.length ? lines.map((l) => `- ${l}`).join("\n") : empty);
+      },
+      (e: unknown) => {
+        if (id === seq) status.setText(`AI 요약 실패: ${errMsg(e)}`);
+      },
+    );
+  };
   new Setting(el).setName("AI 요약").addToggle((t) =>
     t
-      .setValue(false)
-      .setDisabled(!watch)
+      .setValue(on)
+      .setDisabled(!summarize)
       .onChange((v) => {
         on = v;
-        const id = ++seq; // a newer switch flip supersedes a preview still running
-        status.empty();
-        if (!on || !watch) return;
-        status.setText("AI 요약 중… 저장해도 끝나면 노트에 반영돼요.");
-        watch().then(
-          (res) => {
-            if (id === seq) {
-              status.setText(res?.summary.length ? res.summary.map((l) => `- ${l}`).join("\n") : "영상을 보지 못해 요약이 없어요. (비공개·일부공개 영상 등)");
-            }
-          },
-          (e: unknown) => {
-            if (id === seq) status.setText(`AI 요약 실패: ${errMsg(e)}`);
-          },
-        );
+        update();
       }),
   );
   el.appendChild(status);
+  update();
   return { on: () => on };
 }
 
@@ -288,12 +291,14 @@ export class AddModal extends Modal {
   constructor(
     app: App,
     private ctx: Ctx,
+    /** Text handed over from outside (the obsidian:// link), looked up right away. */
+    private initial = "",
   ) {
     super(app);
   }
 
   /** What was last typed, so "뒤로" from the details step brings it back. */
-  private typed = "";
+  private typed = this.initial;
 
   onOpen() {
     this.titleEl.setText("oh-my-marginalia - 기록 추가");
@@ -326,23 +331,23 @@ export class AddModal extends Modal {
         }
       }
       const key = this.ctx.keys.openaiKey;
-      if (!key) return body.setText("종류를 골라 주세요. (설정에서 OpenAI 키를 넣으면 AI가 골라 줘요)");
+      if (!key) return askKind("종류를 골라 주세요. (설정에서 OpenAI 키를 넣으면 AI가 골라 줘요)");
       mark(undefined);
       body.setText("AI가 종류를 고르는 중…");
       try {
         const k = parseKind(await aiClassify(key, input.text), input.text);
         if (id !== seq) return; // a newer input or a chip superseded this one
-        if (!k) return body.setText("종류를 골라 주세요.");
+        if (!k) return askKind("종류를 골라 주세요.");
         show(k.kind, k.query);
       } catch (e) {
-        if (id === seq) body.setText(`AI 추천 실패: ${errMsg(e)} · 종류를 골라 주세요.`);
+        if (id === seq) askKind(`AI 추천 실패: ${errMsg(e)} · 종류를 골라 주세요.`);
       }
     };
 
     new Setting(el)
       .setName("URL 또는 검색어")
       .addText((t) => {
-        t.setPlaceholder("곡·영상·책 제목 또는 URL").setValue(text).onChange((v) => (text = v));
+        t.setPlaceholder("곡·영상·책 제목, 팁 또는 URL").setValue(text).onChange((v) => (text = v));
         t.inputEl.addEventListener("keydown", (e) => {
           if (e.key === "Enter" && !e.isComposing) void run();
         });
@@ -351,7 +356,9 @@ export class AddModal extends Modal {
       .addButton((b) => b.setButtonText("가져오기").setCta().onClick(run));
 
     const chips = new Map<RecordType, HTMLElement>();
+    // Kind chips only appear when AI can't pick the kind; otherwise the details step's 분류 switches it.
     const row = el.createDiv("omm-ai-row omm-kinds");
+    row.hide();
     for (const k of PICKABLE) {
       const c = row.createSpan({ text: KINDS[k], cls: "omm-chip is-off" });
       c.onclick = () => {
@@ -362,6 +369,10 @@ export class AddModal extends Modal {
     }
     const mark = (kind?: RecordType) => chips.forEach((c, k) => c.toggleClass("is-off", k !== kind));
     const body = el.createDiv("omm-results");
+    const askKind = (msg: string) => {
+      row.show();
+      body.setText(msg);
+    };
 
     /** Opens the step for a kind; `query` is AI's cleaned-up search words. */
     const show = (kind: RecordType, query = text.trim()) => {
@@ -370,10 +381,15 @@ export class AddModal extends Modal {
       body.empty();
       const input = detect(text);
       if (kind === "meme") return this.renderMemeForm(body, input.kind === "image" ? input.url : "");
+      if (kind === "tip") return this.renderTip(body, text.trim(), query);
       if (kind === "link" || kind === "diary") return;
       void this.search(kind, query, body);
     };
     if (start) show(start.kind, start.query);
+    else if (this.initial) {
+      this.initial = "";
+      void run();
+    }
   }
 
   private async search(kind: SearchKind, q: string, results: HTMLElement) {
@@ -415,14 +431,14 @@ export class AddModal extends Modal {
   }
 
   /** Step 2: my tags + memo, with AI suggestions fetched automatically. */
-  private renderDetails(r: RecordData) {
+  private renderDetails(r: RecordData, initialMemo = "") {
     const el = this.contentEl;
     el.empty();
     let tags = "";
-    let memo = "";
+    let memo = initialMemo;
     let ai = true;
     let wish = false;
-    const youtube = (r.type === "link" || r.type === "meme") && r.url && isYoutube(r.url) ? { ...r, url: r.url } : undefined;
+    const youtube = (r.type === "link" || r.type === "meme" || r.type === "tip") && r.url && isYoutube(r.url) ? { ...r, url: r.url } : undefined;
     const gemini = this.ctx.keys.geminiKey;
     // One Gemini call per video, shared by the AI tags and "AI 요약"; a failed call can be retried.
     let video: Promise<Analysis | null> | undefined;
@@ -457,7 +473,7 @@ export class AddModal extends Modal {
         .onChange((v) => this.switchKind(r, v as RecordType)),
     );
     addTagField(this.app, el, (v) => (tags = v), "내 태그");
-    new Setting(el).setName("메모").addTextArea((t) => t.onChange((v) => (memo = v)));
+    new Setting(el).setName("메모").addTextArea((t) => t.setValue(memo).onChange((v) => (memo = v)));
     new Setting(el).setName("Wishlist").addToggle((t) => t.setValue(wish).onChange((on) => (wish = on)));
     addAiSection(
       el,
@@ -470,7 +486,25 @@ export class AddModal extends Modal {
       },
       () => ai && void panel.run(r, memo),
     );
-    const summary = youtube ? addSummary(el, watch) : undefined;
+    // 팁 without a video: OpenAI organizes it from the title and memo, again whenever the memo changed.
+    const key = this.ctx.keys.openaiKey;
+    let tipJob: { memo: string; p: Promise<string[]> } | undefined;
+    const tipSummary =
+      !youtube && r.type === "tip" && key
+        ? () => {
+            if (tipJob?.memo !== memo) {
+              const p = aiTipSummary(key, r, memo);
+              p.catch(() => tipJob?.p === p && (tipJob = undefined)); // a failed call can be retried
+              tipJob = { memo, p };
+            }
+            return tipJob.p;
+          }
+        : undefined;
+    const summary = youtube
+      ? addSummary(el, watch && (() => watch().then((v) => v?.summary ?? null)), "영상을 보지 못해 요약이 없어요. (비공개·일부공개 영상 등)")
+      : r.type === "tip"
+        ? addSummary(el, tipSummary, "요약할 내용이 없어요. 메모에 내용을 붙여 넣으면 요약해요.")
+        : undefined;
     new Setting(el)
       .addButton((b) => b.setButtonText("뒤로").onClick(() => this.renderInput()))
       .addButton((b) =>
@@ -484,6 +518,11 @@ export class AddModal extends Modal {
             }
             const a = ai ? panel.accepted() : NOTHING;
             const wantSummary = summary?.on() ?? false;
+            let tipLines: string[] | undefined;
+            if (wantSummary && tipSummary) {
+              b.setDisabled(true).setButtonText("AI 요약 기다리는 중…");
+              tipLines = await tipSummary().catch(() => undefined);
+            }
             // Gemini still watching: save now, and let it fill in the note when it is done.
             const later = video && watched === undefined && (ai || wantSummary) ? video : undefined;
             const file = await this.save(
@@ -496,14 +535,14 @@ export class AddModal extends Modal {
                 created: today(),
                 ai,
                 wish,
-                summary: wantSummary ? watched?.summary : undefined,
+                summary: wantSummary ? (tipLines ?? watched?.summary) : undefined,
               },
               a.aliases,
             );
             if (file && later) void this.applyLater(file, later, ai, wantSummary);
           }),
       );
-    void panel.run(r, "");
+    void panel.run(r, memo);
   }
 
   /**
@@ -511,12 +550,21 @@ export class AddModal extends Modal {
    * otherwise look the title up as the new kind.
    */
   private switchKind(r: RecordData, kind: RecordType) {
-    if (kind === "link" || kind === "meme") {
+    if (kind === "link" || kind === "meme" || kind === "tip") {
       if (r.url) return this.renderDetails({ ...r, type: kind });
       if (kind === "link") return new Notice("링크는 URL로만 기록할 수 있어요.");
     }
     this.typed = kind === "meme" ? "" : r.title;
     this.renderInput({ kind, query: this.typed });
+  }
+
+  /**
+   * 팁 from text: the typed text is the tip itself, so it becomes the memo and AI's short title the title.
+   * A tip from a URL goes through the URL's details instead (분류 → 팁).
+   */
+  private renderTip(el: HTMLElement, typed: string, title: string) {
+    if (!typed) return el.setText("팁을 적거나 URL을 넣어 주세요.");
+    this.renderDetails({ type: "tip", title: title || typed, fields: {}, entities: [] }, typed);
   }
 
   /** YouTube MV → the same song on Spotify, recorded as a song instead of a link. */
@@ -609,7 +657,7 @@ export class AddModal extends Modal {
         });
       }
       if (summary && res.summary.length) {
-        await this.app.vault.process(file, (text) => `${text.trimEnd()}\n${summarySection(res.summary)}`);
+        await this.app.vault.process(file, (text) => `${text.trimEnd()}\n\n${summarySection(res.summary)}\n`);
       }
       new Notice(`AI 분석을 노트에 반영했어요: ${file.basename}`);
     } catch (e) {

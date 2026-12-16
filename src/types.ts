@@ -2,7 +2,7 @@
  * Every archived item is one "record" note with the same shape; `type` is its category.
  * Records are connected through entity notes (people, genres, ...) and personal tags.
  */
-export type RecordType = "song" | "video" | "book" | "meme" | "diary" | "link";
+export type RecordType = "song" | "video" | "book" | "meme" | "tip" | "diary" | "link";
 /** TMDB's media types; a `video` record keeps which one it is as `format` (movie / series). */
 export type ScreenType = "movie" | "tv";
 export type EntityKind = "People" | "Channels" | "Genres" | "Sites" | "Platforms";
@@ -51,7 +51,7 @@ export interface UserInput {
   created: string;
   /** When it was actually read/watched/listened to; empty for wishlist items. */
   consumed?: string;
-  /** Basenames of other notes to link under `related`. */
+  /** Basenames of other notes, linked in the body's Related section. */
   related?: string[];
   /** false = never send this note to AI, and leave it out of AI context. */
   ai: boolean;

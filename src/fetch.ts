@@ -1,5 +1,17 @@
 import { requestUrl } from "obsidian";
-import { AI_SCHEMA, CLASSIFY_PROMPT, CLASSIFY_SCHEMA, OPENAI_MODEL, SYSTEM_PROMPT, classifyInput, buildAnalysisRequest, parseAnalysis } from "./ai";
+import {
+  AI_SCHEMA,
+  CLASSIFY_PROMPT,
+  CLASSIFY_SCHEMA,
+  OPENAI_MODEL,
+  SYSTEM_PROMPT,
+  TIP_SUMMARY_PROMPT,
+  TIP_SUMMARY_SCHEMA,
+  classifyInput,
+  cleanSummary,
+  buildAnalysisRequest,
+  parseAnalysis,
+} from "./ai";
 import { type Input, imageExt } from "./detect";
 import {
   type KakaoBook,
@@ -122,6 +134,12 @@ export const aiSuggest = (key: string, input: object) => openai(key, SYSTEM_PROM
 
 /** What kind of record a typed text is; returns the raw JSON object for `parseKind`. */
 export const aiClassify = (key: string, text: string) => openai(key, CLASSIFY_PROMPT, CLASSIFY_SCHEMA, classifyInput(text));
+
+/** A tip's key steps or points for its "AI 요약". */
+export async function aiTipSummary(key: string, r: RecordData, memo: string): Promise<string[]> {
+  const raw = await openai(key, TIP_SUMMARY_PROMPT, TIP_SUMMARY_SCHEMA, JSON.stringify({ title: r.title, memo, url: r.url }));
+  return cleanSummary((raw as { summary?: unknown }).summary);
+}
 
 async function openai(key: string, system: string, schema: object, user: string): Promise<object> {
   const res = await requestUrl({
