@@ -1,0 +1,14 @@
+{
+  "name": "oh-my-marginalia",
+  "owner": {
+    "name": "nno0obb"
+  },
+  "description": "Claude Code plugins for oh-my-marginalia, an Obsidian archive of songs, videos, books, memes, links and tips.",
+  "plugins": [
+    {
+      "name": "oh-my-marginalia",
+      "source": "./claude-plugin",
+      "description": "Save what you learned in a Claude Code conversation as an oh-my-marginalia tip note in your Obsidian vault."
+    }
+  ]
+}

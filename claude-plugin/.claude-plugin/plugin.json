@@ -1,0 +1,7 @@
+{
+  "name": "oh-my-marginalia",
+  "version": "0.1.0",
+  "description": "Save what you learned in a Claude Code conversation as an oh-my-marginalia tip note in your Obsidian vault.",
+  "author": { "name": "nno0obb" },
+  "repository": "https://github.com/nno0obb/oh-my-marginalia"
+}

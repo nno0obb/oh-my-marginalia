@@ -38,6 +38,22 @@ npm run dev       # watch 빌드
 
 **AI로 보내는 데이터는 노트 단위로 정한다.** 저장할 때 "AI 사용"을 끄면 `ai: false`로 저장되고, 그 노트는 AI로 보내지 않으며 이후 다른 기록의 AI 요청(태그·제목 목록)에서도 빠진다. 일기는 기본이 꺼짐. 나중에 속성에서 `ai`를 바꿔도 된다.
 
+## Claude Code 스킬: 대화를 팁으로 저장
+
+Claude Code에서 나눈 대화(명령어, 설정, 해결 방법 …)를 이 플러그인과 같은 형식의 **팁 노트**(`Marginalia/Tips/`)로 vault에 바로 저장한다. Obsidian이 꺼져 있어도 된다.
+
+```sh
+claude plugin marketplace add nno0obb/oh-my-marginalia
+claude plugin install oh-my-marginalia@oh-my-marginalia
+```
+
+Claude Code 안에서는 `/plugin install oh-my-marginalia --marketplace nno0obb/oh-my-marginalia` 한 줄로도 된다.
+
+- 사용: `/oh-my-marginalia:save` 또는 "이거 marginalia에 저장해줘". 저장할 내용을 같이 적어도 된다 (`/oh-my-marginalia:save Redis 비밀번호 변경 방법`).
+- vault: Obsidian의 vault 목록에서 oh-my-marginalia가 설치된 vault를 찾는다 (여럿이면 물어본다). 폴더는 플러그인 설정의 저장 폴더를 따른다.
+- 태그: 기존 태그를 재사용해 AI 태그를 붙이고, 내 태그에는 `미확인`을 넣는다. 확인한 뒤 지우면 된다.
+- 템플릿 폴더에 `tip_template.md`가 있으면 그 형식을 따른다.
+
 ## 메타데이터 출처
 
 | 대상 | 출처 | 키 (설정 → API 키, Obsidian 비밀 저장소에 보관) |
