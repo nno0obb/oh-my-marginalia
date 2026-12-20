@@ -96,7 +96,7 @@ export interface Template {
 export const DEFAULT_BODIES = {
   record: "{{media}}\n\n## Memo\n\n{{memo}}\n\n{{related}}\n\n{{summary}}\n",
   diary: "{{memo}}\n\n{{related}}\n",
-  quote: "{{quote}}\n\n— {{source}}\n\n{{memo}}\n",
+  quote: "{{quote}}\n\n— {{source}}\n\n{{memo}}\n\n{{related}}\n",
 };
 
 /** Replaces {{name}} with vars[name] (unknown names are left as is) and squeezes the gaps left by empty values. */
@@ -198,6 +198,7 @@ export function renderQuote(q: QuoteInput, tpl?: Template): string {
     page: q.page ?? "",
     source: `${wiki(q.book)}${q.page ? `, p.${q.page}` : ""}`,
     memo: q.memo,
+    related: "", // quotes have no related notes yet; keeps a template's {{related}} from showing
   });
   return `${fm}\n\n${body}`;
 }

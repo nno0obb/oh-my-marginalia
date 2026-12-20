@@ -154,6 +154,7 @@ describe("renderQuote", () => {
     expect(md).toContain('book: "[[소년이 온다]]"');
     expect(md).toContain("> 첫 줄\n> 둘째 줄");
     expect(md).toContain("— [[소년이 온다]], p.42");
+    expect(md).not.toContain("{{related}}");
   });
 });
 

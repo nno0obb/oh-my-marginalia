@@ -160,7 +160,7 @@ const DEFAULT_TEMPLATES: Record<string, string> = {
   link: DEFAULT_BODIES.record,
   tip: DEFAULT_BODIES.record,
   quote: DEFAULT_BODIES.quote,
-  diary: "---\ntype: diary\ncreated: {{date}}\nmy_tags: []\nai_tags: []\n---\n\n\n\n## 감사\n\n- \n",
+  diary: "---\ntype: diary\ncreated: {{date}}\nmy_tags: []\nai_tags: []\n---\n\n\n\n## 감사\n\n- \n\n## Related\n\n- \n",
 };
 
 /** Writes the default templates that don't exist yet; returns the paths it created. */
