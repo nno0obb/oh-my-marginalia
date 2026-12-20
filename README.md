@@ -53,7 +53,7 @@ Claude Code 안에서는 `/plugin install oh-my-marginalia --marketplace nno0obb
 - vault: Obsidian의 vault 목록에서 oh-my-marginalia가 설치된 vault를 찾는다 (여럿이면 물어본다). 폴더는 플러그인 설정의 저장 폴더를 따른다.
 - 태그: 기존 태그를 재사용해 AI 태그를 붙이고, 내 태그에는 `미확인`을 넣는다. 확인한 뒤 지우면 된다.
 - 템플릿 폴더에 `tip_template.md`가 있으면 그 형식을 따른다.
-- 다시 링크: `/oh-my-marginalia:relink [all | 노트 제목 | 폴더]`. 노트를 다시 읽어 기술 스택·주제마다 키워드 노트(`Entities/Keywords/`, 영어 제목 + 한글 `aliases`)를 만들고, 각 노트의 `## Related`에 키워드와 관련 노트를 링크한다. `all`은 모든 기록 노트(문장·일기 제외)를 대상으로 한다.
+- 다시 링크: `/oh-my-marginalia:relink [all | 노트 제목 | 폴더]`. 노트를 다시 읽어 기술 스택·주제마다 키워드 노트(`Keywords/`, 영어 제목 + 한글 `aliases`)를 만들고, 각 노트의 `## Related`에 키워드와 관련 노트를 링크한다. `all`은 모든 기록 노트(문장·일기 제외)를 대상으로 한다.
 
 ## 메타데이터 출처
 

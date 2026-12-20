@@ -22,7 +22,7 @@ Writing into the vault is outside the current project: tell the user the path yo
 ## 2. Gather vault context (to link and tag consistently)
 
 - Existing tags: the `tags` lists in the frontmatter of notes under `<vault>/<root>/` (skip notes with `ai: false`). A grep over frontmatter is enough; don't read whole notes.
-- Existing note titles: file names (without `.md`) under `<vault>/<root>/`, excluding `Entities/`, the template folder and `*_template.md`.
+- Existing note titles: file names (without `.md`) under `<vault>/<root>/`, excluding `Entities/`, `Keywords/`, the template folder and `*_template.md`.
 
 ## 3. Write the note
 
@@ -68,7 +68,7 @@ Rules:
 - **Frontmatter**: values JSON-quoted as above; omit `url` when there is none. `my_tags` is always just `미확인` (marks it as not yet reviewed by the user); `tags` = `my_tags` ∪ `ai_tags`.
 - **ai_tags**: 3–5 short Korean tags about the topic. One of them is the tool, technology or subject the tip is about (e.g. `Redis`, `Git`, `맥북`) so tips on one subject group together. Reuse existing tags exactly when they fit. No `#`, no spaces (use `-`).
 - **Memo**: the tip as the user would want to find it later — the steps, exact commands, settings and caveats from the conversation, in order. Use code blocks for commands. Only what was established in the conversation; don't pad it with generic advice. Keep it to what's worth re-reading, not a transcript.
-- **Related**: first a link to each tech stack the tip uses (tool, language, platform, e.g. `[[uv]]`, `[[Python]]`, `[[macOS]]`) — these are keyword notes in `<vault>/<root>/Entities/Keywords/`; reuse an existing one (match its file name exactly), or create it with just `---\ntype: entity\nkind: Keywords\n---\n`. Then up to 5 existing note titles that are clearly related (same tool, same problem). Omit the whole section if none.
+- **Related**: first a link to each tech stack the tip uses (tool, language, platform, e.g. `[[uv]]`, `[[Python]]`, `[[macOS]]`) — these are keyword notes in `<vault>/<root>/Keywords/` (English file name, Korean name in `aliases`); reuse an existing one (match its file name or an alias), or create it with `type: entity`, `kind: Keywords`, `aliases` and `my_tags: []`. Then up to 5 existing note titles that are clearly related (same tool, same problem). Omit the whole section if none.
 - **AI 요약**: 3–5 one-line key points of the memo. Keep the callout exactly `> [!ai]- AI 요약`.
 - **Template**: if `<vault>/<template folder>/tip_template.md` exists, follow it instead of the body above: fill `{{title}} {{date}} {{memo}} {{related}} {{summary}}` (`{{summary}}` = the callout, `{{related}}` = the Related section, `{{media}}` = empty), leave unknown `{{…}}` as is, and add its extra frontmatter properties after the ones above (ours win; its `tags` join `my_tags`).
 - Collapse runs of 3+ blank lines to one blank line; end the file with a single newline.

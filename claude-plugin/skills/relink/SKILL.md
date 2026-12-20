@@ -23,15 +23,15 @@ Before writing, tell the user the vault path and how many notes you will touch. 
 
 ## 2. Gather context
 
-- Keyword notes: `<root>/Entities/Keywords/*.md` — file name, `aliases`, `ai_tags`. A keyword matches a subject when its file name or one of its aliases equals it, ignoring case.
-- Note titles: file names under `<root>/`, excluding `Entities/` and templates.
+- Keyword notes: `<root>/Keywords/*.md` — file name, `aliases`, `ai_tags`. A keyword matches a subject when its file name or one of its aliases equals it, ignoring case.
+- Note titles: file names under `<root>/`, excluding `Entities/`, `Keywords/` and templates.
 - Read the body of each target note; that is what you analyze.
 
 ## 3. Keyword notes
 
 A keyword is a tool, language, platform, service or concept a note is clearly about (`uv`, `Python`, `macOS`, `Kernel`), or a category one of those belongs to (`Package Manager`, `OS`). Reuse an existing keyword before creating one; don't create near-duplicates (`Mac` vs `macOS`).
 
-Path: `<root>/Entities/Keywords/<English name>.md` — the name in English as the subject is usually written (`Claude Code`, `VS Code`, `Fly.io`), with `\ / : * " < > | # ^ [ ]` replaced by a space and `?` by `？`.
+Path: `<root>/Keywords/<English name>.md` — the name in English as the subject is usually written (`Claude Code`, `VS Code`, `Fly.io`), with `\ / : * " < > | # ^ [ ]` replaced by a space and `?` by `？`.
 
 ```markdown
 ---
