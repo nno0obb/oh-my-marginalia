@@ -1,6 +1,6 @@
 import { App, TFile, TFolder, Vault, getAllTags, getFrontMatterInfo, normalizePath, parseYaml } from "obsidian";
 import type { AiVaultContext } from "./ai";
-import { DEFAULT_BODIES, FOLDERS, quoteFileName, recordFileName, renderQuote, renderRecord, sanitizeFileName, type Template } from "./render";
+import { DEFAULT_BODIES, FOLDERS, nextQuoteNumber, quoteFileName, recordFileName, renderQuote, renderRecord, sanitizeFileName, type Template } from "./render";
 import type { EntityKind, QuoteInput, RecordData, UserInput } from "./types";
 
 /** `<root>/<path>`; root "" is the vault itself. */
@@ -117,7 +117,9 @@ export async function saveQuote(app: App, root: string, q: QuoteInput): Promise<
   const folder = inRoot(root, FOLDERS.quote);
   const tpl = await loadTemplate(app, "quote");
   await ensureFolder(app, folder);
-  return app.vault.create(availablePath(app, folder, quoteFileName(q.text), "md"), renderQuote(q, tpl));
+  const names = (app.vault.getFolderByPath(folder)?.children ?? []).filter((f) => f instanceof TFile).map((f) => f.basename);
+  const name = quoteFileName(q.book, nextQuoteNumber(q.book, names));
+  return app.vault.create(availablePath(app, folder, name, "md"), renderQuote(q, tpl));
 }
 
 /** The folder set in Obsidian's core Templates plugin, or "Templates" if none is set. */

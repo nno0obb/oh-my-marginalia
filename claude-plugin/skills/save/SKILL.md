@@ -1,6 +1,6 @@
 ---
 name: save
-description: Save something learned in this conversation (a how-to, fix, command, setting or piece of advice) as an oh-my-marginalia tip note in the user's Obsidian vault. Use when the user asks to save, archive or record the conversation or an answer to marginalia / Obsidian ("marginalia에 저장", "팁으로 남겨줘", "이거 기록해줘").
+description: Save something learned in this conversation (a how-to, fix, command, setting or piece of advice) as an oh-my-marginalia tip note, or sentences from a book as quote notes, in the user's Obsidian vault. Use when the user asks to save, archive or record the conversation or an answer to marginalia / Obsidian ("marginalia에 저장", "팁으로 남겨줘", "이거 기록해줘").
 argument-hint: "[what to save, e.g. 방금 Redis 비밀번호 변경 방법]"
 ---
 
@@ -29,7 +29,7 @@ Writing into the vault is outside the current project: tell the user the path yo
 Path: `<vault>/<root>/Tips/<file name>.md`
 
 - **title**: short Korean title naming the subject and the task, e.g. `Redis 비밀번호 변경`, `Git 커밋 메시지 수정`.
-- **file name**: the title with `\ / : * ? " < > | # ^ [ ]` replaced by a space, spaces collapsed, trimmed, max 100 characters.
+- **file name**: the title with `?` replaced by the full-width `？` and `\ / : * " < > | # ^ [ ]` replaced by a space, spaces collapsed, trimmed, max 100 characters.
 - If the file already exists, show it to the user and ask whether to add to it instead of creating a new one.
 
 Content:
@@ -72,6 +72,33 @@ Rules:
 - **AI 요약**: 3–5 one-line key points of the memo. Keep the callout exactly `> [!ai]- AI 요약`.
 - **Template**: if `<vault>/<template folder>/tip_template.md` exists, follow it instead of the body above: fill `{{title}} {{date}} {{memo}} {{related}} {{summary}}` (`{{summary}}` = the callout, `{{related}}` = the Related section, `{{media}}` = empty), leave unknown `{{…}}` as is, and add its extra frontmatter properties after the ones above (ours win; its `tags` join `my_tags`).
 - Collapse runs of 3+ blank lines to one blank line; end the file with a single newline.
+
+### Book quotes
+
+If what to save is sentences from a book, write one **quote** note per sentence (or passage) instead of a tip.
+
+- Path: `<vault>/<root>/Quotes/<book> - @<NNN>.md` — `<book>` is the book note's file name, `NNN` a per-book number zero-padded to 3 digits (`모순 - @001`), continuing after the highest existing `<book> - @NNN` in `Quotes/`, in the order the quotes appear in the source.
+- Book note: `<vault>/<root>/Books/<book>.md`. If it doesn't exist, create a minimal one (frontmatter `type: "book"`, `title`, `created`, `updated`, `my_tags: []`, `ai_tags: []`, `wish: false`; body from `book_template.md` with every `{{…}}` empty, or `## Memo`).
+- Content (body from `quote_template.md` if it exists, filling `{{quote}} {{source}} {{memo}} {{book}} {{page}} {{date}}`):
+
+```markdown
+---
+type: "quote"
+book: "[[<book>]]"
+page: "<page, omit if unknown>"
+created: "<YYYY-MM-DD>"
+updated: "<YYYY-MM-DD>"
+my_tags: []
+---
+
+> <quote, every line prefixed with "> ">
+
+— [[<book>]], p.<page>
+
+<memo, if any>
+```
+
+- Copy the quote text exactly; don't add tags or AI summary. Before writing many notes, say how many and to which folder.
 
 ## 4. Report
 

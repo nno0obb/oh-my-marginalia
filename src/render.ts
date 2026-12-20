@@ -13,7 +13,8 @@ export const FOLDERS: Record<RecordType | "quote", string> = {
 
 export function sanitizeFileName(name: string): string {
   const s = name
-    .replace(/[\\/:*?"<>|#^[\]]/g, " ")
+    .replace(/\?/g, "？") // full-width, so a title's question mark survives
+    .replace(/[\\/:*"<>|#^[\]]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/^\.+/, "");
@@ -35,8 +36,16 @@ export function recordFileName(r: RecordData): string {
   return sanitizeFileName(artist ? `${r.title} - ${artist}` : r.title);
 }
 
-export function quoteFileName(text: string): string {
-  return sanitizeFileName(text.replace(/\s+/g, " ").slice(0, 40));
+/** `<book> - @001`: quotes are numbered per book, in the order they were saved. */
+export function quoteFileName(book: string, n: number): string {
+  return `${sanitizeFileName(book)} - @${String(n).padStart(3, "0")}`;
+}
+
+/** The number after the highest `<book> - @NNN` among `names` (file basenames). */
+export function nextQuoteNumber(book: string, names: string[]): number {
+  const prefix = `${sanitizeFileName(book)} - @`;
+  const nums = names.filter((n) => n.startsWith(prefix)).map((n) => Number(n.slice(prefix.length))).filter(Number.isInteger);
+  return Math.max(0, ...nums) + 1;
 }
 
 /** Union of my_tags and ai_tags — what `tags` should hold. Accepts raw frontmatter values. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildAnalysisRequest, classifyInput, entityKey, parseKind, isYoutube, mergeEntities, normalizeSuggestion, parseAnalysis } from "../src/ai";
 import { detect, imageExt } from "../src/detect";
-import { mergeTags, normalizeTags, recordFileName, renderQuote, renderRecord, sanitizeFileName } from "../src/render";
+import { mergeTags, nextQuoteNumber, normalizeTags, quoteFileName, recordFileName, renderQuote, renderRecord, sanitizeFileName } from "../src/render";
 import {
   cleanNetflixTitle,
   mapKakaoBook,
@@ -36,7 +36,8 @@ describe("detect", () => {
 
 describe("render helpers", () => {
   it("sanitizes file names", () => {
-    expect(sanitizeFileName('a/b: c?*"[x]#')).toBe("a b c x");
+    expect(sanitizeFileName('a/b: c*"[x]#')).toBe("a b c x");
+    expect(sanitizeFileName("부동산 계약 이렇게 쉬웠어?")).toBe("부동산 계약 이렇게 쉬웠어？");
     expect(sanitizeFileName("...")).toBe("Untitled");
   });
 
@@ -54,6 +55,13 @@ describe("render helpers", () => {
     const song = mapSpotifyTrack({ id: "t", name: "밤편지", artists: [{ id: "a", name: "아이유" }] });
     expect(recordFileName(song)).toBe("밤편지 - 아이유");
     expect(recordFileName(mapKakaoBook({ title: "소년이 온다" }))).toBe("소년이 온다");
+  });
+
+  it("numbers quote file names per book", () => {
+    expect(quoteFileName("모순", 7)).toBe("모순 - @007");
+    expect(quoteFileName("모순", 1234)).toBe("모순 - @1234");
+    expect(nextQuoteNumber("모순", [])).toBe(1);
+    expect(nextQuoteNumber("모순", ["모순 - @001", "모순 - @012", "모순 - @003 (2)", "환상통 - @099", "모순"])).toBe(13);
   });
 });
 
