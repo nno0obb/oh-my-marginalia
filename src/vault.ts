@@ -3,6 +3,12 @@ import type { AiVaultContext } from "./ai";
 import { DEFAULT_BODIES, FOLDERS, quoteFileName, recordFileName, renderQuote, renderRecord, sanitizeFileName, type Template } from "./render";
 import type { EntityKind, QuoteInput, RecordData, UserInput } from "./types";
 
+/** `<root>/<path>`; root "" is the vault itself. */
+const inRoot = (root: string, path: string) => (root ? `${root}/${path}` : path);
+
+/** Template files (`<type>_template.md`) are never records, even when they sit under the root (root = vault). */
+export const isTemplate = (f: TFile) => f.basename.endsWith("_template");
+
 async function ensureFolder(app: App, path: string) {
   let cur = "";
   for (const part of path.split("/")) {
@@ -13,7 +19,7 @@ async function ensureFolder(app: App, path: string) {
 
 /** Looks up an entity note by file name or alias, only inside `<root>/Entities`. */
 function findEntity(app: App, root: string, name: string): TFile | undefined {
-  const folder = app.vault.getFolderByPath(`${root}/Entities`);
+  const folder = app.vault.getFolderByPath(inRoot(root, "Entities"));
   if (!folder) return undefined;
   const lower = name.toLowerCase();
   const safe = sanitizeFileName(name).toLowerCase();
@@ -37,7 +43,7 @@ function findEntity(app: App, root: string, name: string): TFile | undefined {
 async function ensureEntity(app: App, root: string, kind: EntityKind, name: string): Promise<string> {
   const found = findEntity(app, root, name);
   if (found) return found.basename;
-  const folder = `${root}/Entities/${kind}`;
+  const folder = inRoot(root, `Entities/${kind}`);
   await ensureFolder(app, folder);
   const safe = sanitizeFileName(name);
   const alias = safe !== name ? `aliases:\n  - ${JSON.stringify(name)}\n` : "";
@@ -53,12 +59,12 @@ function availablePath(app: App, folder: string, base: string, ext: string): str
 }
 
 export function recordPath(root: string, r: RecordData): string {
-  return normalizePath(`${root}/${FOLDERS[r.type]}/${recordFileName(r)}.md`);
+  return normalizePath(inRoot(root, `${FOLDERS[r.type]}/${recordFileName(r)}.md`));
 }
 
 /** Saves a meme image under `<root>/Memes/images` and returns its vault path. */
 export async function saveImage(app: App, root: string, base: string, ext: string, data: ArrayBuffer): Promise<string> {
-  const folder = `${root}/${FOLDERS.meme}/images`;
+  const folder = inRoot(root, `${FOLDERS.meme}/images`);
   await ensureFolder(app, folder);
   const path = availablePath(app, folder, sanitizeFileName(base), ext);
   await app.vault.createBinary(path, data);
@@ -84,7 +90,7 @@ export async function saveRecord(
   u: UserInput,
   aliases: Record<string, string> = {},
 ): Promise<{ file: TFile; existed: boolean }> {
-  const folder = `${root}/${FOLDERS[r.type]}`;
+  const folder = inRoot(root, FOLDERS[r.type]);
   const path = recordPath(root, r);
   const existing = app.vault.getAbstractFileByPath(path);
   if (existing instanceof TFile) return { file: existing, existed: true };
@@ -108,7 +114,7 @@ export async function saveRecord(
 }
 
 export async function saveQuote(app: App, root: string, q: QuoteInput): Promise<TFile> {
-  const folder = `${root}/${FOLDERS.quote}`;
+  const folder = inRoot(root, FOLDERS.quote);
   const tpl = await loadTemplate(app, "quote");
   await ensureFolder(app, folder);
   return app.vault.create(availablePath(app, folder, quoteFileName(q.text), "md"), renderQuote(q, tpl));
@@ -179,13 +185,13 @@ const LIMIT = 300;
 
 /** Vault data offered to AI: tags, entity names and record titles — skipping notes marked `ai: false`. */
 export function aiContext(app: App, root: string): AiVaultContext {
-  const folder = app.vault.getFolderByPath(root);
+  const folder = root ? app.vault.getFolderByPath(root) : app.vault.getRoot();
   const ctx: AiVaultContext = { tags: [], entities: {}, titles: [] };
   if (!folder) return ctx;
   const tags = new Set<string>();
   const records: TFile[] = [];
   Vault.recurseChildren(folder, (f) => {
-    if (!(f instanceof TFile) || f.extension !== "md") return;
+    if (!(f instanceof TFile) || f.extension !== "md" || isTemplate(f)) return;
     const cache = app.metadataCache.getFileCache(f);
     const fm = cache?.frontmatter;
     if (!fm || fm.ai === false) return;

@@ -14,7 +14,7 @@ What to save: `$ARGUMENTS`, or if empty, the main takeaway of this conversation.
 
 1. Read Obsidian's vault list: `~/Library/Application Support/obsidian/obsidian.json` (macOS), `~/.config/obsidian/obsidian.json` (Linux) or `%APPDATA%\obsidian\obsidian.json` (Windows). `vaults.*.path` are the vault folders.
 2. The vault is the one with `.obsidian/plugins/oh-my-marginalia/`. If several have it, or none, ask the user which vault to use.
-3. Root folder: `root` in `<vault>/.obsidian/plugins/oh-my-marginalia/data.json`, default `Marginalia`.
+3. Root folder: `root` in `<vault>/.obsidian/plugins/oh-my-marginalia/data.json`, default `Marginalia`. `"."`, `"/"` or empty means the vault folder itself (notes go to `<vault>/Tips/`).
 4. Template folder: `folder` in `<vault>/.obsidian/templates.json`, default `Templates`.
 
 Writing into the vault is outside the current project: tell the user the path you are about to write before writing.
@@ -22,7 +22,7 @@ Writing into the vault is outside the current project: tell the user the path yo
 ## 2. Gather vault context (to link and tag consistently)
 
 - Existing tags: the `tags` lists in the frontmatter of notes under `<vault>/<root>/` (skip notes with `ai: false`). A grep over frontmatter is enough; don't read whole notes.
-- Existing note titles: file names (without `.md`) under `<vault>/<root>/`, excluding `Entities/`.
+- Existing note titles: file names (without `.md`) under `<vault>/<root>/`, excluding `Entities/`, the template folder and `*_template.md`.
 
 ## 3. Write the note
 
