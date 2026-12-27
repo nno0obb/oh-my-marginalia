@@ -220,6 +220,72 @@ export function withTmdbDetail(r: RecordData, d: TmdbDetail): RecordData {
   };
 }
 
+// ---- Games (IGDB, Twitch app client credentials) ----
+export interface IgdbGame {
+  id: number;
+  name?: string;
+  url?: string;
+  first_release_date?: number; // unix seconds
+  cover?: { image_id?: string };
+  genres?: { name?: string }[];
+  platforms?: { name?: string }[];
+  involved_companies?: { developer?: boolean; company?: { name?: string } }[];
+  game_localizations?: { name?: string; region?: { identifier?: string } }[];
+  alternative_names?: { name?: string; comment?: string }[];
+}
+
+const IGDB_FIELDS = [
+  "name",
+  "url",
+  "first_release_date",
+  "cover.image_id",
+  "genres.name",
+  "platforms.name",
+  "involved_companies.developer",
+  "involved_companies.company.name",
+  "game_localizations.name",
+  "game_localizations.region.identifier",
+  "alternative_names.name",
+  "alternative_names.comment",
+].join(",");
+
+/** Apicalypse body for POST /v4/games: main games only (no editions/ports of another entry). */
+export function igdbSearchBody(q: string): string {
+  const term = q.replace(/["\\]/g, " ").trim();
+  return `search "${term}"; fields ${IGDB_FIELDS}; where version_parent = null; limit 10;`;
+}
+
+const hasHangul = (s?: string) => !!s && /[가-힣]/.test(s);
+
+/** The Korean title IGDB knows, from the Korean localization or a Korean alternative name. */
+function koreanName(g: IgdbGame): string | undefined {
+  const loc = g.game_localizations?.find((l) => l.region?.identifier === "korea" && hasHangul(l.name))?.name;
+  return loc ?? g.alternative_names?.find((a) => /korean/i.test(a.comment ?? "") && hasHangul(a.name))?.name;
+}
+
+/** The Korean title (when IGDB has one) is the title and the original name is kept, like movies. */
+export function mapIgdbGame(g: IgdbGame): RecordData {
+  const name = g.name || "Untitled";
+  const ko = koreanName(g);
+  const developers = (g.involved_companies ?? []).filter((c) => c.developer).map((c) => c.company?.name);
+  return {
+    type: "game",
+    title: ko ?? name,
+    url: g.url,
+    cover: g.cover?.image_id ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${g.cover.image_id}.jpg` : undefined,
+    fields: {
+      original: ko ? name : undefined,
+      developer: nonEmpty(...developers).join(", ") || undefined,
+      released: g.first_release_date ? new Date(g.first_release_date * 1000).toISOString().slice(0, 10) : undefined,
+      igdb: g.id,
+    },
+    entities: [
+      { key: "genres", kind: "Genres", names: nonEmpty(...(g.genres ?? []).map((x) => x.name)) },
+      { key: "platforms", kind: "Platforms", names: nonEmpty(...(g.platforms ?? []).map((x) => x.name)) },
+    ],
+  };
+}
+
 // ---- Netflix (title page OpenGraph) ----
 /** "오징어 게임, 지금 시청하세요 | 넷플릭스 공식 사이트" → "오징어 게임" */
 export function cleanNetflixTitle(t: string): string {

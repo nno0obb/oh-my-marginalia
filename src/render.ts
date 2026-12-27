@@ -8,6 +8,7 @@ export const FOLDERS: Record<RecordType | "quote", string> = {
   tip: "Tips",
   diary: "Diary",
   link: "Links",
+  game: "Games",
   quote: "Quotes",
 };
 

@@ -7,7 +7,7 @@ description: Go through every oh-my-marginalia note in the user's Obsidian vault
 
 Read every note once, find what it is about, give it fresh **AI tags**, make sure each subject has a **keyword** note, and link notes to their keywords and to each other through their `## Related` section. Obsidian does not need to be running.
 
-Targets: every record note in `Tips/`, `Links/`, `Books/`, `Songs/`, `Videos/`, `Memes/` and `Diary/`, plus every keyword note. Skip `Quotes/` (quote notes carry no AI tags; there can be thousands), notes with `ai: false`, the template folder and `*_template.md`.
+Targets: every record note in `Tips/`, `Links/`, `Books/`, `Songs/`, `Videos/`, `Games/`, `Memes/` and `Diary/`, plus every keyword note. Skip `Quotes/` (quote notes carry no AI tags; there can be thousands), notes with `ai: false`, the template folder and `*_template.md`.
 
 ## 1. Find the vault
 

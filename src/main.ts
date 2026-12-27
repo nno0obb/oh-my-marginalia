@@ -57,7 +57,7 @@ export default class MarginaliaPlugin extends Plugin {
     const openAdd = (text = "") => new AddModal(this.app, this.ctx(), text).open();
 
     this.addRibbonIcon("book-heart", "기록 추가", () => openAdd());
-    this.addCommand({ id: "add-record", name: "기록 추가 (노래/영상/책/짤/팁/유튜브/웹)", callback: () => openAdd() });
+    this.addCommand({ id: "add-record", name: "기록 추가 (노래/영상/책/게임/짤/팁/유튜브/웹)", callback: () => openAdd() });
     this.addCommand({
       id: "add-quote",
       name: "책 속 문장 추가",

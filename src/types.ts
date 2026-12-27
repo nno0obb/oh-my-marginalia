@@ -2,7 +2,7 @@
  * Every archived item is one "record" note with the same shape; `type` is its category.
  * Records are connected through entity notes (people, genres, ...) and personal tags.
  */
-export type RecordType = "song" | "video" | "book" | "meme" | "tip" | "diary" | "link";
+export type RecordType = "song" | "video" | "book" | "meme" | "tip" | "diary" | "link" | "game";
 /** TMDB's media types; a `video` record keeps which one it is as `format` (movie / series). */
 export type ScreenType = "movie" | "tv";
 export type EntityKind = "People" | "Channels" | "Genres" | "Sites" | "Platforms";

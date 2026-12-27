@@ -159,6 +159,7 @@ const DEFAULT_TEMPLATES: Record<string, string> = {
   book: DEFAULT_BODIES.record,
   link: DEFAULT_BODIES.record,
   tip: DEFAULT_BODIES.record,
+  game: DEFAULT_BODIES.record,
   quote: DEFAULT_BODIES.quote,
   diary: "---\ntype: diary\ncreated: {{date}}\nmy_tags: []\nai_tags: []\n---\n\n\n\n## 감사\n\n- \n\n## Related\n\n- \n",
 };

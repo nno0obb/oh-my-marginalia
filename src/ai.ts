@@ -151,12 +151,12 @@ export function mergeEntities(r: RecordData, extra: { kind: EntityKind; name: st
 
 // ---- Kind of a typed text (OpenAI): what the user is about to record ----
 
-export const TEXT_KINDS = ["song", "video", "book", "tip"] as const;
+export const TEXT_KINDS = ["song", "video", "book", "game", "tip"] as const;
 export type TextKind = (typeof TEXT_KINDS)[number];
 
 export const CLASSIFY_PROMPT = `The user typed this to record something they listened to, watched or read, or a tip to remember. Reply with JSON only:
-- kind: "song", "video" (movie, drama, series, documentary, animation, variety show) or "book" (also comics, manga, webtoons, light novels) when it names one (a title, maybe with the artist or author); "tip" when it is a how-to, a task to remember how to do, a life hack or a piece of advice (e.g. "Redis 비밀번호 변경", "맥북 배터리 오래 쓰는 법", "김치찌개는 신김치로").
-- query: for song/video/book, the search keywords — the title (and artist/author if given) without words like 노래, 영화, 드라마, 다큐, 책. For tip, a short title for it.`;
+- kind: "song", "video" (movie, drama, series, documentary, animation, variety show) "book" (also comics, manga, webtoons, light novels) or "game" (video, PC, console or mobile game) when it names one (a title, maybe with the artist or author); "tip" when it is a how-to, a task to remember how to do, a life hack or a piece of advice (e.g. "Redis 비밀번호 변경", "맥북 배터리 오래 쓰는 법", "김치찌개는 신김치로").
+- query: for song/video/book/game, the search keywords — the title (and artist/author if given) without words like 노래, 영화, 드라마, 다큐, 책, 게임. For tip, a short title for it.`;
 
 export const CLASSIFY_SCHEMA = {
   type: "object",

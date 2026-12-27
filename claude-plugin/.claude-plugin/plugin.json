@@ -1,7 +1,7 @@
 {
   "name": "oh-my-marginalia",
-  "version": "0.2.0",
-  "description": "Save a Claude Code session as an oh-my-marginalia tip note in your Obsidian vault, and re-tag and relink every note through keyword notes.",
+  "version": "0.3.0",
+  "description": "Save a Claude Code session as an oh-my-marginalia tip note or a file of book quotes as quote notes in your Obsidian vault, and re-tag and relink every note through keyword notes.",
   "author": { "name": "nno0obb" },
   "repository": "https://github.com/nno0obb/oh-my-marginalia"
 }

@@ -14,12 +14,15 @@ import {
 } from "./ai";
 import { type Input, imageExt } from "./detect";
 import {
+  type IgdbGame,
   type KakaoBook,
   type SpotifyTrack,
   type TmdbDetail,
   type TmdbSearchItem,
   type YoutubeOembed,
+  igdbSearchBody,
   kakaoBookUrl,
+  mapIgdbGame,
   mapKakaoBook,
   mapNetflix,
   mapSpotifyTrack,
@@ -95,6 +98,34 @@ export async function searchBooks(q: string, keys: ApiKeys): Promise<RecordData[
   if (!keys.kakao) throw new Error("설정에서 카카오 REST API 키를 넣어 주세요.");
   const res = await requestUrl({ url: kakaoBookUrl(q), headers: { Authorization: `KakaoAK ${keys.kakao}` } });
   return ((res.json as { documents?: KakaoBook[] }).documents ?? []).map(mapKakaoBook);
+}
+
+// ---- IGDB: Twitch app-only token (client credentials), cached until it expires ----
+let igdbToken: { value: string; expires: number; clientId: string } | undefined;
+
+export async function searchGames(q: string, keys: ApiKeys): Promise<RecordData[]> {
+  const { igdbId: id, igdbSecret: secret } = keys;
+  if (!id || !secret) throw new Error("설정에서 IGDB Client ID와 Client Secret을 넣어 주세요.");
+  if (!igdbToken || igdbToken.clientId !== id || Date.now() > igdbToken.expires) {
+    const res = await requestUrl({
+      url: "https://id.twitch.tv/oauth2/token",
+      method: "POST",
+      contentType: "application/x-www-form-urlencoded",
+      body: `client_id=${encodeURIComponent(id)}&client_secret=${encodeURIComponent(secret)}&grant_type=client_credentials`,
+      throw: false,
+    });
+    if (res.status >= 400) throw new Error(`IGDB 토큰 발급 실패 (${res.status}): Client ID와 Client Secret을 확인해 주세요.`);
+    const j = res.json as { access_token: string; expires_in: number };
+    igdbToken = { value: j.access_token, expires: Date.now() + (j.expires_in - 60) * 1000, clientId: id };
+  }
+  const res = await requestUrl({
+    url: "https://api.igdb.com/v4/games",
+    method: "POST",
+    headers: { "Client-ID": id, Authorization: `Bearer ${igdbToken.value}` },
+    contentType: "text/plain",
+    body: igdbSearchBody(q),
+  });
+  return ((res.json as IgdbGame[]) ?? []).map(mapIgdbGame);
 }
 
 export const hasTmdb = (keys: ApiKeys) => !!(keys.tmdb || keys.tmdbApiKey);

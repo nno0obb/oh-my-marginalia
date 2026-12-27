@@ -1,7 +1,7 @@
 import { AbstractInputSuggest, App, FuzzySuggestModal, Modal, Notice, Setting, TFile, moment } from "obsidian";
 import { type AiSuggestion, buildAiInput, parseKind, isYoutube, mergeEntities, normalizeSuggestion } from "./ai";
 import { detect, imageExt } from "./detect";
-import { aiClassify, aiSuggest, aiTipSummary, analyze, enrich, fetchImage, fetchRecord, hasTmdb, searchBooks, searchScreen, searchSongs } from "./fetch";
+import { aiClassify, aiSuggest, aiTipSummary, analyze, enrich, fetchImage, fetchRecord, hasTmdb, searchBooks, searchGames, searchScreen, searchSongs } from "./fetch";
 import { mergeTags, normalizeTags, summarySection } from "./render";
 import type { Analysis, ApiKeys, RecordData, RecordType, UserInput } from "./types";
 import { aiContext, bookNotes, collectTags, recordPath, saveImage, saveQuote, saveRecord } from "./vault";
@@ -19,12 +19,13 @@ const KINDS: Record<RecordType, string> = {
   tip: "팁",
   diary: "일기",
   link: "링크",
+  game: "게임",
 };
 /** Kinds you can switch to when the detected one is wrong (링크 only comes from a URL). */
-const PICKABLE: RecordType[] = ["song", "video", "book", "meme", "tip"];
-type SearchKind = "song" | "video" | "book";
+const PICKABLE: RecordType[] = ["song", "video", "book", "game", "meme", "tip"];
+type SearchKind = "song" | "video" | "book" | "game";
 /** What a record can be switched to in the details step (링크 needs a URL). */
-const SWITCHABLE: RecordType[] = ["song", "video", "book", "meme", "tip", "link"];
+const SWITCHABLE: RecordType[] = ["song", "video", "book", "game", "meme", "tip", "link"];
 
 const today = () => moment().format("YYYY-MM-DD");
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -307,7 +308,7 @@ export class AddModal extends Modal {
 
   /**
    * Step 1: a URL or any text. A URL decides the kind itself; for text, AI picks the kind
-   * (song/video/book search). The kind chips switch it. `start` opens a kind right away.
+   * (song/video/book/game search). The kind chips switch it. `start` opens a kind right away.
    */
   private renderInput(start?: { kind: RecordType; query: string }) {
     const el = this.contentEl;
@@ -347,7 +348,7 @@ export class AddModal extends Modal {
     new Setting(el)
       .setName("URL 또는 검색어")
       .addText((t) => {
-        t.setPlaceholder("곡·영상·책 제목, 팁 또는 URL").setValue(text).onChange((v) => (text = v));
+        t.setPlaceholder("곡·영상·책·게임 제목, 팁 또는 URL").setValue(text).onChange((v) => (text = v));
         t.inputEl.addEventListener("keydown", (e) => {
           if (e.key === "Enter" && !e.isComposing) void run();
         });
@@ -405,7 +406,9 @@ export class AddModal extends Modal {
           ? await searchSongs(q, keys)
           : kind === "book"
             ? await searchBooks(q, keys)
-            : await searchScreen(q, keys);
+            : kind === "game"
+              ? await searchGames(q, keys)
+              : await searchScreen(q, keys);
       results.empty();
       if (!list.length) results.setText("검색 결과가 없어요.");
       for (const r of list) {
@@ -694,8 +697,11 @@ function details(r: RecordData): [label: string, value: string][] {
   if (f.format) rows.unshift(["형식", FORMAT_LABEL[String(f.format)] ?? String(f.format)]);
   if (f.album) rows.push(["앨범", String(f.album)]);
   if (f.publisher) rows.push(["출판사", String(f.publisher)]);
+  if (f.developer) rows.push(["개발사", String(f.developer)]);
   if (f.published) rows.push(["출간", String(f.published)]);
-  if (f.released) rows.push([r.type === "song" ? "발매" : f.format === "series" ? "방영" : "개봉", String(f.released)]);
+  if (f.released) {
+    rows.push([r.type === "song" ? "발매" : r.type === "game" ? "출시" : f.format === "series" ? "방영" : "개봉", String(f.released)]);
+  }
   return rows;
 }
 
@@ -703,7 +709,7 @@ function details(r: RecordData): [label: string, value: string][] {
 function subtitle(r: RecordData): string {
   const year = String(r.fields.published ?? r.fields.released ?? "").slice(0, 4);
   const format = r.type === "video" ? FORMAT_LABEL[String(r.fields.format)] : undefined;
-  return [format, ...r.entities.flatMap((e) => e.names), r.fields.publisher, year].filter(Boolean).join(" · ");
+  return [format, ...r.entities.flatMap((e) => e.names), r.fields.developer, r.fields.publisher, year].filter(Boolean).join(" · ");
 }
 
 class BookPicker extends FuzzySuggestModal<TFile> {

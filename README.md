@@ -1,6 +1,6 @@
 # oh-my-marginalia
 
-노래, 영화, TV, 책, 문장, 짤, 일기, 링크(유튜브·뉴스·블로그)를 Obsidian 노트로 기록하고, 사람·장르·채널·플랫폼·개인 태그로 graph처럼 연결하는 Obsidian 플러그인.
+노래, 영화, TV, 책, 게임, 문장, 짤, 일기, 링크(유튜브·뉴스·블로그)를 Obsidian 노트로 기록하고, 사람·장르·채널·플랫폼·개인 태그로 graph처럼 연결하는 Obsidian 플러그인.
 
 모든 항목은 같은 모양의 **기록(record) 노트** 하나로 저장되고 `type`으로 종류를 구분한다 (Repov의 "카테고리"와 같은 개념). 기록끼리는 **엔티티 노트**(아티스트, 저자, 감독, 배우, 장르, 채널, 사이트, 플랫폼)와 태그를 거쳐 연결된다.
 
@@ -19,8 +19,9 @@ npm run dev       # watch 빌드
 
 ## 사용
 
-- **기록 추가**: 리본 아이콘 또는 명령 팔레트 `기록 추가`. 종류(노래/영화/TV/책/문장/짤/일기/링크)를 고르고 검색하거나 URL을 붙여넣는다. URL은 종류와 상관없이 자동 분류된다 (유튜브·뉴스 → 링크, 넷플릭스 → 영화/TV, 이미지 → 짤).
+- **기록 추가**: 리본 아이콘 또는 명령 팔레트 `기록 추가`. 종류(노래/영화/TV/책/게임/문장/짤/일기/링크)를 고르고 검색하거나 URL을 붙여넣는다. URL은 종류와 상관없이 자동 분류된다 (유튜브·뉴스 → 링크, 넷플릭스 → 영화/TV, 이미지 → 짤).
 - **링크**: 유튜브·뉴스·블로그 등 모든 URL. 출처는 `site` 엔티티(YouTube, 한겨레 …), 유튜브는 `channel`도 연결. `format: video | article`로 영상/기사를 구분.
+- **게임**: IGDB에서 검색해 `Marginalia/Games/`에 저장. 한국어 제목이 있으면 제목으로 쓰고 원제는 `original`, 개발사는 `developer`, 장르·플랫폼은 엔티티로 연결.
 - **짤**: 이미지 URL이나 파일을 `Marginalia/Memes/images`에 저장하고 노트에 임베드.
 - **일기**: 날짜별 노트. 그날 기록한 항목들이 `related`로 자동 링크된다.
 - **책 속 문장 추가**: 책 노트를 연 상태에서 실행하면 그 책에, 아니면 책을 골라 기록.
@@ -54,6 +55,7 @@ Claude Code 안에서는 `/plugin install oh-my-marginalia --marketplace nno0obb
 - 태그: 기존 태그를 재사용해 AI 태그를 붙이고, 내 태그에는 `미확인`을 넣는다. 확인한 뒤 지우면 된다.
 - 템플릿 폴더에 `tip_template.md`가 있으면 그 형식을 따른다.
 - 전체 다시 태그·링크: `/oh-my-marginalia:relink_all`. 모든 기록 노트(문장 제외)를 한 번 훑어 AI 태그(`ai_tags`, `tags`)를 다시 달고, 기술 스택·주제마다 키워드 노트(`Keywords/`, 영어 제목 + 한글 `aliases`)를 만들어 각 노트의 `## Related`에 키워드와 관련 노트를 링크한다. 내 태그(`my_tags`)는 건드리지 않는다.
+- 문장 파일 가져오기: `/oh-my-marginalia:save_quotes_from_file <파일> [책 제목]`. 책 속 문장을 모아 적은 파일(문단·코드 블록마다 한 문장, `- 21p` 같은 쪽 표시)을 읽어 문장마다 quote 노트(`Quotes/<책> - @NNN`)로 저장한다. 책 노트가 없으면 만들고, 이미 저장된 문장은 건너뛴다.
 
 ## 메타데이터 출처
 
@@ -62,6 +64,7 @@ Claude Code 안에서는 `/plugin install oh-my-marginalia --marketplace nno0obb
 | 노래 | Spotify Web API (`market=KR`) | Client ID + Client secret ([대시보드](https://developer.spotify.com/dashboard), 앱 소유자 Premium 필요) |
 | 책 | 카카오(Daum) 책 검색 | REST API 키 ([카카오 디벨로퍼스](https://developers.kakao.com)) |
 | 영화/TV | TMDB (`ko-KR`) | API 읽기 액세스 토큰 또는 API 키 ([themoviedb.org](https://www.themoviedb.org/settings/api)) |
+| 게임 | IGDB (Twitch) | Client ID + Client Secret ([Twitch 개발자 콘솔](https://dev.twitch.tv/console), Client Type `Confidential`) |
 | 넷플릭스 | 페이지 OpenGraph (+ TMDB 토큰이 있으면 감독·배우·장르 보강) | 없음 |
 | 링크 (유튜브) | oEmbed | 없음 |
 | 링크 (그 외) | OpenGraph / `<title>` | 없음 |

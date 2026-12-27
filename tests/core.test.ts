@@ -4,6 +4,8 @@ import { detect, imageExt } from "../src/detect";
 import { mergeTags, nextQuoteNumber, normalizeTags, quoteFileName, recordFileName, renderQuote, renderRecord, sanitizeFileName } from "../src/render";
 import {
   cleanNetflixTitle,
+  igdbSearchBody,
+  mapIgdbGame,
   mapKakaoBook,
   mapNetflix,
   mapSpotifyTrack,
@@ -294,6 +296,50 @@ describe("videos (movies & series) & Netflix", () => {
   });
 });
 
+describe("games (IGDB)", () => {
+  it("maps a game with its Korean title, developer, genres and platforms", () => {
+    const r = mapIgdbGame({
+      id: 17000,
+      name: "Stardew Valley",
+      url: "https://www.igdb.com/games/stardew-valley",
+      first_release_date: 1456444800,
+      cover: { image_id: "abc" },
+      genres: [{ name: "Simulator" }, { name: "Role-playing (RPG)" }],
+      platforms: [{ name: "PC (Microsoft Windows)" }, { name: "Nintendo Switch" }],
+      involved_companies: [
+        { developer: true, company: { name: "ConcernedApe" } },
+        { developer: false, company: { name: "Chucklefish" } },
+      ],
+      game_localizations: [{ name: "Stardew Valley", region: { identifier: "europe" } }],
+      alternative_names: [{ name: "스타듀 밸리", comment: "Korean title" }],
+    });
+    expect(r).toEqual({
+      type: "game",
+      title: "스타듀 밸리",
+      url: "https://www.igdb.com/games/stardew-valley",
+      cover: "https://images.igdb.com/igdb/image/upload/t_cover_big/abc.jpg",
+      fields: { original: "Stardew Valley", developer: "ConcernedApe", released: "2016-02-26", igdb: 17000 },
+      entities: [
+        { key: "genres", kind: "Genres", names: ["Simulator", "Role-playing (RPG)"] },
+        { key: "platforms", kind: "Platforms", names: ["PC (Microsoft Windows)", "Nintendo Switch"] },
+      ],
+    });
+  });
+
+  it("keeps the original name when IGDB has no Korean title", () => {
+    const r = mapIgdbGame({ id: 1, name: "Hades", alternative_names: [{ name: "Hades", comment: "Korean title" }] });
+    expect(r).toMatchObject({ title: "Hades", cover: undefined, fields: { original: undefined, developer: undefined, released: undefined } });
+  });
+
+  it("builds a search body without breaking on quotes", () => {
+    expect(igdbSearchBody(' Baldur\'s "Gate" 3 ')).toBe(
+      'search "Baldur\'s  Gate  3"; fields name,url,first_release_date,cover.image_id,genres.name,platforms.name,' +
+        "involved_companies.developer,involved_companies.company.name,game_localizations.name,game_localizations.region.identifier," +
+        "alternative_names.name,alternative_names.comment; where version_parent = null; limit 10;",
+    );
+  });
+});
+
 describe("series credits", () => {
   it("uses creators instead of directors for series", () => {
     const tv = mapTmdbSearch({ id: 1, media_type: "tv", name: "오징어 게임" })!;
@@ -406,6 +452,7 @@ describe("kind of a typed text (AI)", () => {
     expect(parseKind({ kind: "book", query: "" }, " 사랑의 기술 ")).toEqual({ kind: "book", query: "사랑의 기술" });
     expect(parseKind({ kind: "quote", query: "" }, "사랑은 동사다")).toBeNull(); // 일기/문장 are made by hand
     expect(parseKind({ kind: "tip", query: "맥북 배터리 관리" }, "맥북 배터리는 80%까지만 충전")).toEqual({ kind: "tip", query: "맥북 배터리 관리" });
+    expect(parseKind({ kind: "game", query: "젤다의 전설" }, "젤다의 전설 게임")).toEqual({ kind: "game", query: "젤다의 전설" });
     expect(parseKind({ kind: "podcast", query: "x" }, "x")).toBeNull();
   });
 
