@@ -9,6 +9,12 @@ const inRoot = (root: string, path: string) => (root ? `${root}/${path}` : path)
 /** Template files (`<type>_template.md`) are never records, even when they sit under the root (root = vault). */
 export const isTemplate = (f: TFile) => f.basename.endsWith("_template");
 
+/** Folders starting with "_" (`_templates`, `_inbox`, …) are the vault's backstage: not published, never records. */
+export const isBackstage = (f: TFile) => f.path.split("/").some((p) => p.startsWith("_"));
+
+/** Templates and backstage files are left out of record handling and AI context. */
+export const isSkipped = (f: TFile) => isTemplate(f) || isBackstage(f);
+
 async function ensureFolder(app: App, path: string) {
   let cur = "";
   for (const part of path.split("/")) {
@@ -122,7 +128,7 @@ export async function saveQuote(app: App, root: string, q: QuoteInput): Promise<
   return app.vault.create(availablePath(app, folder, name, "md"), renderQuote(q, tpl));
 }
 
-/** The folder set in Obsidian's core Templates plugin, or "Templates" if none is set. */
+/** The folder set in Obsidian's core Templates plugin, or "_templates" if none is set. */
 async function templateFolder(app: App): Promise<string> {
   const path = `${app.vault.configDir}/templates.json`;
   try {
@@ -131,7 +137,7 @@ async function templateFolder(app: App): Promise<string> {
   } catch {
     // no templates.json yet: core Templates was never configured
   }
-  return "Templates";
+  return "_templates";
 }
 
 const templateName = (type: string) => `${type}_template.md`;
@@ -194,7 +200,7 @@ export function aiContext(app: App, root: string): AiVaultContext {
   const tags = new Set<string>();
   const records: TFile[] = [];
   Vault.recurseChildren(folder, (f) => {
-    if (!(f instanceof TFile) || f.extension !== "md" || isTemplate(f)) return;
+    if (!(f instanceof TFile) || f.extension !== "md" || isSkipped(f)) return;
     const cache = app.metadataCache.getFileCache(f);
     const fm = cache?.frontmatter;
     if (!fm || fm.ai === false) return;

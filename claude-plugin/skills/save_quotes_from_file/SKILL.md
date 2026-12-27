@@ -8,14 +8,14 @@ argument-hint: "<file path> [book title]"
 
 Turn a file of passages from **one book** into **quote** notes, one note per passage, in the same format the oh-my-marginalia Obsidian plugin writes. Obsidian does not need to be running.
 
-Arguments: `$ARGUMENTS` — the file path, optionally followed by the book title. If there is no path, ask for it.
+Arguments: `$ARGUMENTS` — the file path, optionally followed by the book title. A bare file name is looked up in `<vault>/_inbox/` (where files waiting to become notes are kept). If there is no path, list the files in `_inbox/` and ask which one.
 
 ## 1. Find the vault
 
 1. Read Obsidian's vault list: `~/Library/Application Support/obsidian/obsidian.json` (macOS), `~/.config/obsidian/obsidian.json` (Linux) or `%APPDATA%\obsidian\obsidian.json` (Windows). `vaults.*.path` are the vault folders.
 2. The vault is the one with `.obsidian/plugins/oh-my-marginalia/`. If several have it, or none, ask the user which vault to use.
 3. Root folder: `root` in `<vault>/.obsidian/plugins/oh-my-marginalia/data.json`, default `Marginalia`. `"."`, `"/"` or empty means the vault folder itself.
-4. Template folder: `folder` in `<vault>/.obsidian/templates.json`, default `Templates`.
+4. Template folder: `folder` in `<vault>/.obsidian/templates.json`, default `_templates`. Folders whose name starts with `_` (`_templates`, `_inbox`, …) are backstage — not published, never notes: don't read them as notes or write notes into them.
 
 ## 2. Read the file
 

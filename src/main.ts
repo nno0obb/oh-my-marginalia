@@ -4,7 +4,7 @@ import { aiSuggest } from "./fetch";
 import type { ApiKeys, RecordData } from "./types";
 import { mergeTags } from "./render";
 import { AddModal, type Ctx, openQuoteFlow } from "./ui";
-import { aiContext, createDefaultTemplates, isTemplate } from "./vault";
+import { aiContext, createDefaultTemplates, isSkipped } from "./vault";
 
 interface MarginaliaSettings {
   root: string;
@@ -101,7 +101,7 @@ export default class MarginaliaPlugin extends Plugin {
    */
   private async sync(file: TFile): Promise<boolean> {
     const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
-    if (!fm?.type || fm.type === "entity" || isTemplate(file)) return false;
+    if (!fm?.type || fm.type === "entity" || isSkipped(file)) return false;
     if (this.root && !file.path.startsWith(`${this.root}/`)) return false;
     const date = moment(file.stat.mtime).format("YYYY-MM-DD");
     const hasTagKeys = "my_tags" in fm || "ai_tags" in fm;

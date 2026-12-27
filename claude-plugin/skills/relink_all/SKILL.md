@@ -7,11 +7,11 @@ description: Go through every oh-my-marginalia note in the user's Obsidian vault
 
 Read every note once, find what it is about, give it fresh **AI tags**, make sure each subject has a **keyword** note, and link notes to their keywords and to each other through their `## Related` section. Obsidian does not need to be running.
 
-Targets: every record note in `Tips/`, `Links/`, `Books/`, `Songs/`, `Videos/`, `Games/`, `Memes/` and `Diary/`, plus every keyword note. Skip `Quotes/` (quote notes carry no AI tags; there can be thousands), notes with `ai: false`, the template folder and `*_template.md`.
+Targets: every record note in `Tips/`, `Links/`, `Books/`, `Songs/`, `Videos/`, `Games/`, `Memes/` and `Diary/`, plus every keyword note. Skip `Quotes/` (quote notes carry no AI tags; there can be thousands), notes with `ai: false`, folders whose name starts with `_` (`_templates`, `_inbox`, … — backstage, not published) and `*_template.md`.
 
 ## 1. Find the vault
 
-Obsidian's vault list (`~/Library/Application Support/obsidian/obsidian.json` on macOS, `~/.config/obsidian/obsidian.json` on Linux, `%APPDATA%\obsidian\obsidian.json` on Windows), the vault with `.obsidian/plugins/oh-my-marginalia/` (ask if several or none), root from `data.json` (`root`, default `Marginalia`; `"."`, `"/"` or empty = the vault folder itself), template folder from `.obsidian/templates.json` (default `Templates`).
+Obsidian's vault list (`~/Library/Application Support/obsidian/obsidian.json` on macOS, `~/.config/obsidian/obsidian.json` on Linux, `%APPDATA%\obsidian\obsidian.json` on Windows), the vault with `.obsidian/plugins/oh-my-marginalia/` (ask if several or none), root from `data.json` (`root`, default `Marginalia`; `"."`, `"/"` or empty = the vault folder itself), template folder from `.obsidian/templates.json` (default `_templates`).
 
 Before writing, tell the user the vault path and how many notes per folder you will go through, and wait for their OK.
 
@@ -19,7 +19,7 @@ Before writing, tell the user the vault path and how many notes per folder you w
 
 - Existing tags: every `ai_tags` and `my_tags` value under `<root>/` (a grep over frontmatter). This is the tag vocabulary to reuse.
 - Keyword notes: `<root>/Keywords/*.md` — file name, `aliases`, `ai_tags`. A keyword matches a subject when its file name or one of its aliases equals it, ignoring case.
-- Note titles: file names under `<root>/`, excluding `Entities/`, `Keywords/` and templates.
+- Note titles: file names under `<root>/`, excluding `Entities/`, `Keywords/`, `_` folders and templates.
 - Read the body of each target note; that is what you analyze. With many notes, work folder by folder (or hand folders to subagents, giving each the tag vocabulary and keyword list) so tags stay consistent across the vault.
 
 ## 3. AI tags of each note
