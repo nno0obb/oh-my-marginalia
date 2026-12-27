@@ -38,6 +38,9 @@ export interface ApiKeys {
   kakao: string | null;
   spotifyId: string | null;
   spotifySecret: string | null;
+  /** IGDB (Twitch app) — games */
+  igdbId: string | null;
+  igdbSecret: string | null;
 }
 
 export interface UserInput {

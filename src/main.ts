@@ -19,6 +19,8 @@ const SECRET_IDS: Record<keyof ApiKeys, string> = {
   spotifySecret: "oh-my-marginalia-spotify-secret",
   tmdb: "oh-my-marginalia-tmdb-token",
   tmdbApiKey: "oh-my-marginalia-tmdb-api-key",
+  igdbId: "oh-my-marginalia-igdb-id",
+  igdbSecret: "oh-my-marginalia-igdb-secret",
   openaiKey: "oh-my-marginalia-openai-key",
   geminiKey: "oh-my-marginalia-gemini-key",
 };
@@ -42,6 +44,8 @@ export default class MarginaliaPlugin extends Plugin {
         spotifySecret: get("spotifySecret"),
         tmdb: get("tmdb"),
         tmdbApiKey: get("tmdbApiKey"),
+        igdbId: get("igdbId"),
+        igdbSecret: get("igdbSecret"),
         openaiKey: get("openaiKey"),
         geminiKey: get("geminiKey"),
       },
@@ -210,6 +214,14 @@ class MarginaliaSettingTab extends PluginSettingTab {
         items: [
           this.keyField("tmdb", "API 읽기 액세스 토큰"),
           this.keyField("tmdbApiKey", "API 키"),
+        ],
+      },
+      {
+        type: "group",
+        heading: "IGDB - 게임",
+        items: [
+          this.keyField("igdbId", "Client ID"),
+          this.keyField("igdbSecret", "Client Secret"),
         ],
       },
       {
