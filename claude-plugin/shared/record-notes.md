@@ -30,11 +30,11 @@ Fill the type's fields (see the skill) from what you can verify: look the item u
 
 ## 4. Entities
 
-Entity frontmatter keys (`artists`, `authors`, `directors`, `cast`, `genres`, `platforms`, `channel`, `site`, `people` …) hold wiki links to **entity notes** in `<root>/Entities/<Kind>/` (`People`, `Genres`, `Channels`, `Sites`, `Platforms`).
+Entity frontmatter keys (`artists`, `authors`, `directors`, `cast`, `genres`, `platforms`, `channel`, `site`, `people` …) hold wiki links to **entity notes** in `<root>/Entities/<Group>/`. Entity notes are also the subjects that tags and Related sections point to (tools, concepts, topics).
 
 - **Names in English, Korean in `aliases`** — genres, platforms, sites and other concepts are named in English (`Action`, `Adventure`, `Nintendo Switch`) with their Korean names as aliases (`액션`, `어드벤처`, `닌텐도 스위치`). People, channels and Korean-only names keep the name they are known by (`아이유`, `봉준호`), with other spellings as aliases.
-- Reuse an existing note when its file name or one of its `aliases` matches (ignoring case) — look in `<root>/Entities/` **and** `<root>/Keywords/` (e.g. link the keyword note `macOS` instead of creating `Entities/Platforms/macOS`), so one name never has two notes. If an existing note is the same thing under another spelling (`IU` = `아이유`), link it and add the new spelling to its `aliases`.
-- Otherwise create `<root>/Entities/<Kind>/<English name>.md`:
+- Reuse an existing note when its file name or one of its `aliases` matches (ignoring case) — look through every group folder under `<root>/Entities/`, so one name never has two notes. If an existing note is the same thing under another spelling (`IU` = `아이유`), link it and add the new spelling to its `aliases`.
+- Otherwise create `<root>/Entities/<Group>/<English name>.md`, `kind: <Group>`. Groups — record metadata: `People`, `Channels`, `Sites`, `Platforms` (OSes, consoles, streaming services: `macOS`, `Nintendo Switch`, `Netflix`), `Genres` (genres of works: `Action`, `Novel`, `Indie Game`); subjects: `Software` (tools, apps, services, languages: `uv`, `Python`, `Git`), `Computing` (tech concepts: `CLI`, `Package Manager`), `Economy`, `Society`, `Mind`, `Life`, `Humanities`. Pick the closest; add a group only when none fits:
 
 ```markdown
 ---
@@ -51,7 +51,7 @@ aliases:
 ## 5. Tags
 
 - **ai_tags**: 3–5 topics about mood, theme or genre-like traits, each written as an **English tag followed by its Korean tag** when the topic has a common Korean word (`Terminal`, `터미널`, `Version-Control`, `버전-관리`, `Indie-Game`, `인디-게임`); proper names — tools, languages, services, brands, acronyms (`Python`, `Git`, `macOS`, `CLI`, `AI`) — are the English tag alone. Spaces → `-`, no `#`, no entity names (no artist/author names). Reuse existing tags (`tags` in frontmatter under `<root>/`, a grep is enough) exactly when they fit.
-- Every English tag has a keyword note `<root>/Keywords/<English name>.md` (`Indie-Game` → `Indie Game.md`) with the Korean name in `aliases`; create missing ones in the `relink_all` keyword format (`type: entity`, `kind: Keywords`, `aliases`, `tags` = `ai_tags` = its category pair such as `Game`, `게임`, `my_tags: []`, `## Related` linking the category), and the category keyword too.
+- Every English tag has an entity note `<root>/Entities/<Group>/<English name>.md` (`Indie-Game` → `Genres/Indie Game.md`; groups as in section 4) with the Korean name in `aliases`; create missing ones in the `relink_all` subject-note format (`type: entity`, `kind: <Group>`, `aliases`, `tags` = `ai_tags` = its category pair such as `Game`, `게임`, `my_tags: []`, `## Related` linking the category), and the category note too.
 - **my_tags**: the user's tags, then `미확인` (marks a note made by Claude that the user hasn't reviewed yet).
 - **tags** = `my_tags` ∪ `ai_tags`, my_tags first, no duplicates.
 - Skip all AI tags (and leave `ai: false`) if the user says not to use AI for this note.

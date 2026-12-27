@@ -22,7 +22,7 @@ Writing into the vault may be outside the current project: tell the user the pat
 ## 2. Gather vault context (to link and tag consistently)
 
 - Existing tags: the `tags` lists in the frontmatter of notes under `<vault>/<root>/` (skip notes with `ai: false`). A grep over frontmatter is enough; don't read whole notes.
-- Existing note titles: file names (without `.md`) under `<vault>/<root>/`, excluding `Entities/`, `Keywords/`, folders starting with `_` and `*_template.md`.
+- Existing note titles: file names (without `.md`) under `<vault>/<root>/`, excluding `Entities/`, folders starting with `_` and `*_template.md`.
 
 ## 3. Write the note
 
@@ -67,7 +67,7 @@ Rules:
 
 - **Frontmatter**: values JSON-quoted as above; omit `url` when there is none. `my_tags` is always just `미확인` (marks it as not yet reviewed by the user); `tags` = `my_tags` ∪ `ai_tags`.
 - **ai_tags**: 3–5 topics of the session, each written as an **English tag followed by its Korean tag** when the topic has a common Korean word (`Terminal`, `터미널`, `Version-Control`, `버전-관리`, `Indie-Game`, `인디-게임`); proper names — tools, languages, services, brands, acronyms (`Python`, `Git`, `macOS`, `CLI`, `AI`) — are the English tag alone. Spaces → `-`, no `#`. One of them is the tool, technology or subject it was about (`Redis`, `Git`, `macOS`) so notes on one subject group together. Reuse existing tags exactly when they fit.
-- Every English tag has a keyword note `<root>/Keywords/<English name>.md` (`Version-Control` → `Version Control.md`, Korean name in `aliases`); create missing ones in the keyword format (`type: entity`, `kind: Keywords`, `aliases`, `tags` = `ai_tags` = its categories, `my_tags: []`, `## Related` linking each English category), and the category keywords too.
+- Every English tag has an entity note in `<root>/Entities/<Group>/` (`Version-Control` → `Computing/Version Control.md`, Korean name in `aliases`; groups as in `relink_all`: Software, Computing, Platforms, Genres, Economy, Society, Mind, Life, Humanities …); create missing ones (`type: entity`, `kind: <Group>`, `aliases`, `tags` = `ai_tags` = its categories, `my_tags: []`, `## Related` linking each English category), and the category keywords too.
 - **Memo**: the session as the user would want to re-read it later, in this order (skip a part that is empty):
   - `### 목표` — what the user wanted, in one or two lines.
   - `### 한 일` — the steps that worked, in order, with the exact commands (code blocks), settings and files changed. Leave out dead ends unless the lesson is worth keeping, then put them under `### 주의`.
@@ -75,7 +75,7 @@ Rules:
   - `### 결과` — what was verified, and what is left to do.
   
   Only what happened in the session; don't pad it with generic advice. It is a summary, not a transcript. Never write secrets (API keys, tokens, passwords, cookies, private keys, personal data) — mask them (`sk-****`).
-- **Related**: first a link to each tech stack the session used (tool, language, platform, e.g. `[[uv]]`, `[[Python]]`, `[[macOS]]`) — these are keyword notes in `<vault>/<root>/Keywords/` (English file name, Korean name in `aliases`); reuse an existing one (match its file name or an alias), or create it with `type: entity`, `kind: Keywords`, `aliases` and `my_tags: []`. Then up to 5 existing note titles that are clearly related (same tool, same problem). Omit the whole section if none.
+- **Related**: first a link to each tech stack the session used (tool, language, platform, e.g. `[[uv]]`, `[[Python]]`, `[[macOS]]`) — these are entity notes in `<vault>/<root>/Entities/<Group>/` (usually `Software/`, `Computing/` or `Platforms/`) (English file name, Korean name in `aliases`); reuse an existing one (match its file name or an alias), or create it with `type: entity`, `kind: <Group>`, `aliases` and `my_tags: []`. Then up to 5 existing note titles that are clearly related (same tool, same problem). Omit the whole section if none.
 - **AI 요약**: 3–5 one-line key points of the memo. Keep the callout exactly `> [!ai]- AI 요약`.
 - **Template**: if `<vault>/<template folder>/tip_template.md` exists, follow it instead of the body above: fill `{{title}} {{date}} {{memo}} {{related}} {{summary}}` (`{{summary}}` = the callout, `{{related}}` = the Related section, `{{media}}` = empty), leave unknown `{{…}}` as is, and add its extra frontmatter properties after the ones above (ours win; its `tags` join `my_tags`).
 - Collapse runs of 3+ blank lines to one blank line; end the file with a single newline.

@@ -15,4 +15,4 @@ Read `../../shared/record-notes.md` (relative to this skill's base directory) an
 - `{{memo}}`: the tip itself, organized to re-read later — the steps, exact commands (code blocks), settings and caveats the user wrote, in order. Only what the user wrote; don't pad it with generic advice. `url` only if the user gave a source page.
 - `ai_tags`: one of them is the tool, technology or subject the tip is about (`Redis`, `Git`, `macOS`, `Cooking`, `요리`).
 - `{{summary}}`: 3–5 one-line key points as `> [!ai]- AI 요약` followed by `> - <point>` lines.
-- `{{related}}`: first a link to each tech stack the tip uses — keyword notes in `<root>/Keywords/` (English file name, Korean name in `aliases`); reuse one (file name or alias) or create it (`type: entity`, `kind: Keywords`, `aliases`, `my_tags: []`). Then related notes.
+- `{{related}}`: first a link to each tech stack the tip uses — entity notes in `<root>/Entities/<Group>/` (usually `Software/`, `Computing/` or `Platforms/`; English file name, Korean name in `aliases`); reuse one (file name or alias) or create it (`type: entity`, `kind: <Group>`, `aliases`, `my_tags: []`). Then related notes.
