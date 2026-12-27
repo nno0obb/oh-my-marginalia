@@ -8,7 +8,7 @@
     {
       "name": "oh-my-marginalia",
       "source": "./claude-plugin",
-      "description": "Save a Claude Code session as an oh-my-marginalia tip note or a file of book quotes as quote notes in your Obsidian vault, and re-tag and relink every note through keyword notes."
+      "description": "Record songs, videos, books, games, links, memes, tips, diary entries and quotes from a description, a Claude Code session or a file of book quotes as oh-my-marginalia notes in your Obsidian vault, and re-tag and relink every note through keyword notes."
     }
   ]
 }

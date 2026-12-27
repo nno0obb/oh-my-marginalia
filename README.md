@@ -56,6 +56,7 @@ Claude Code 안에서는 `/plugin install oh-my-marginalia --marketplace nno0obb
 - 템플릿 폴더(Obsidian 템플릿 설정, 기본 `_templates`)에 `tip_template.md`가 있으면 그 형식을 따른다.
 - 전체 다시 태그·링크: `/oh-my-marginalia:relink_all`. 모든 기록 노트(문장 제외)를 한 번 훑어 AI 태그(`ai_tags`, `tags`)를 다시 달고, 기술 스택·주제마다 키워드 노트(`Keywords/`, 영어 제목 + 한글 `aliases`)를 만들어 각 노트의 `## Related`에 키워드와 관련 노트를 링크한다. 내 태그(`my_tags`)는 건드리지 않는다.
 - 문장 파일 가져오기: `/oh-my-marginalia:save_quotes_from_file <파일> [책 제목]`. 책 속 문장을 모아 적은 파일(문단·코드 블록마다 한 문장, `- 21p` 같은 쪽 표시)을 읽어 문장마다 quote 노트(`Quotes/<책> - @NNN`)로 저장한다. 책 노트가 없으면 만들고, 이미 저장된 문장은 건너뛴다.
+- 종류별 기록: `/oh-my-marginalia:<종류> <설명>` — 종류는 `song`, `video`, `book`, `game`, `link`, `meme`, `tip`, `diary`, `quote`. 종류를 정하고 제목과 느낀 점을 문장으로 적으면, 웹에서 확인한 메타데이터(표지, 아티스트·저자·개발사, 날짜 …)와 엔티티·태그를 붙여 플러그인과 같은 형식의 노트로 만든다 (`/oh-my-marginalia:game 스타듀 밸리, 농사짓는 게 이렇게 힐링일 줄이야`). 확인하지 못한 값은 비워 둔다.
 
 ## 메타데이터 출처
 
