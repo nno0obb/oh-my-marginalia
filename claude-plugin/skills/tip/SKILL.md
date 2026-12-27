@@ -13,6 +13,6 @@ Read `../../shared/record-notes.md` (relative to this skill's base directory) an
 - Folder `Tips/`, `type: "tip"`, no `consumed`. A tip about the current Claude session goes to `/oh-my-marginalia:save_claude_session` instead.
 - `title`: a short Korean title naming the subject and the task (`Redis 비밀번호 변경`).
 - `{{memo}}`: the tip itself, organized to re-read later — the steps, exact commands (code blocks), settings and caveats the user wrote, in order. Only what the user wrote; don't pad it with generic advice. `url` only if the user gave a source page.
-- `ai_tags`: one of them is the tool, technology or subject the tip is about (`Redis`, `Git`, `맥북`, `요리`).
+- `ai_tags`: one of them is the tool, technology or subject the tip is about (`Redis`, `Git`, `macOS`, `Cooking`, `요리`).
 - `{{summary}}`: 3–5 one-line key points as `> [!ai]- AI 요약` followed by `> - <point>` lines.
 - `{{related}}`: first a link to each tech stack the tip uses — keyword notes in `<root>/Keywords/` (English file name, Korean name in `aliases`); reuse one (file name or alias) or create it (`type: entity`, `kind: Keywords`, `aliases`, `my_tags: []`). Then related notes.

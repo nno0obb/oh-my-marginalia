@@ -26,7 +26,8 @@ Before writing, tell the user the vault path and how many notes per folder you w
 
 Re-tag every target note except keyword notes (those are handled in step 4):
 
-- **ai_tags**: 3–5 short Korean tags about its mood, theme or topic. For a tip, one tag is the tool, technology or subject it is about (e.g. `Redis`, `맥북`, `요리`) so notes on one subject group together. Reuse names from the vocabulary exactly when they fit, and merge near-duplicates toward the most used spelling (`맥` / `맥북` → one). No `#`, no spaces (use `-`), no person, channel or entity names.
+- **ai_tags**: 3–5 topics about its mood, theme or subject, each written as an **English tag followed by its Korean tag** when the topic has a common Korean word (`Terminal`, `터미널`, `Version-Control`, `버전-관리`, `Indie-Game`, `인디-게임`); proper names — tools, languages, services, brands, acronyms (`Python`, `Git`, `macOS`, `CLI`, `AI`) — are the English tag alone. Spaces → `-`, no `#`, no person, channel or entity names. For a tip, one tag is the tool, technology or subject it is about (`Redis`, `Git`, `macOS`) so notes on one subject group together. Reuse names from the vocabulary exactly when they fit, and merge near-duplicates toward the most used spelling.
+- Every English tag has a keyword note `<root>/Keywords/<English name>.md` (`Version-Control` → `Version Control.md`, Korean name in `aliases`); create missing ones as in step 4.
 - Keep the note's current `ai_tags` that still fit; change only what is wrong, missing or a near-duplicate, so tags don't churn on every run.
 - **my_tags** are the user's: never change them. If the note has no `my_tags` key, set `my_tags` to its current `tags` minus its current `ai_tags`.
 - **tags** = `my_tags` ∪ `ai_tags` (my_tags first, no duplicates).

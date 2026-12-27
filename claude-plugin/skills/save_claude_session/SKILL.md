@@ -66,7 +66,8 @@ wish: false
 Rules:
 
 - **Frontmatter**: values JSON-quoted as above; omit `url` when there is none. `my_tags` is always just `미확인` (marks it as not yet reviewed by the user); `tags` = `my_tags` ∪ `ai_tags`.
-- **ai_tags**: 3–5 short Korean tags about the session's topic. One of them is the tool, technology or subject it was about (e.g. `Redis`, `Git`, `맥북`) so notes on one subject group together. Reuse existing tags exactly when they fit. No `#`, no spaces (use `-`).
+- **ai_tags**: 3–5 topics of the session, each written as an **English tag followed by its Korean tag** when the topic has a common Korean word (`Terminal`, `터미널`, `Version-Control`, `버전-관리`, `Indie-Game`, `인디-게임`); proper names — tools, languages, services, brands, acronyms (`Python`, `Git`, `macOS`, `CLI`, `AI`) — are the English tag alone. Spaces → `-`, no `#`. One of them is the tool, technology or subject it was about (`Redis`, `Git`, `macOS`) so notes on one subject group together. Reuse existing tags exactly when they fit.
+- Every English tag has a keyword note `<root>/Keywords/<English name>.md` (`Version-Control` → `Version Control.md`, Korean name in `aliases`); create missing ones in the keyword format (`type: entity`, `kind: Keywords`, `aliases`, `tags` = `ai_tags` = its categories, `my_tags: []`, `## Related` linking each English category), and the category keywords too.
 - **Memo**: the session as the user would want to re-read it later, in this order (skip a part that is empty):
   - `### 목표` — what the user wanted, in one or two lines.
   - `### 한 일` — the steps that worked, in order, with the exact commands (code blocks), settings and files changed. Leave out dead ends unless the lesson is worth keeping, then put them under `### 주의`.
